@@ -39,6 +39,8 @@ const cutClip=seed=>{const r=rng(seed),j=()=>(r()*7).toFixed(1);return `polygon(
 const uri=s=>`url('data:image/svg+xml,${encodeURIComponent(s).replace(/'/g,'%27')}')`;
 const ging=(c,a='#fff',n=14)=>`repeating-linear-gradient(0deg,${c}80 0 ${n}px,transparent ${n}px ${2*n}px),repeating-linear-gradient(90deg,${c}80 0 ${n}px,${a} ${n}px ${2*n}px)`;
 const stripe=(a,b,n=26)=>`repeating-linear-gradient(90deg,${a} 0 ${n}px,${b} ${n}px ${2*n}px)`;
+// Paper texture as one background layer: fine grain plus long fibres, transparent, so it tints whatever colour sits below it
+const grainLayer=(a=.13)=>`${uri(`<svg xmlns="http://www.w3.org/2000/svg" width="260" height="260"><filter id="g"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .28 0 0 0 ${a} 0"/></filter><filter id="f"><feTurbulence type="fractalNoise" baseFrequency=".012 .22" numOctaves="2" seed="11"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 ${(a*1.05).toFixed(2)} -.06"/></filter><rect width="100%" height="100%" filter="url(#f)"/><rect width="100%" height="100%" filter="url(#g)"/></svg>`)} 0 0/260px 260px`;
 const dots=(d,b,s=26,r=4)=>`${b} radial-gradient(${d} ${r}px,transparent ${r+.5}px) 0 0/${s}px ${s}px`;
 const news=uri(`<svg xmlns="http://www.w3.org/2000/svg" width="150" height="110"><rect width="150" height="110" fill="#efebe3"/><rect x="6" y="6" width="64" height="9" fill="#55504a"/><g fill="#8f897f">${Array.from({length:10},(_,i)=>`<rect x="6" y="${22+i*8.5}" width="${62-(i%3)*6}" height="2.6"/><rect x="80" y="${6+i*10}" width="${62-(i%4)*5}" height="2.6"/>`).join('')}</g></svg>`);
 const leo=uri(`<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" fill="#d9a35f"/>${[[20,22,12,9,20],[70,16,10,8,-30],[100,60,12,9,40],[40,70,13,10,-10],[86,104,11,8,15],[12,104,9,7,30],[62,48,7,6,0]].map(([x,y,a,b,r])=>`<g transform="rotate(${r} ${x} ${y})"><ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="#3a2414"/><ellipse cx="${x}" cy="${y}" rx="${a-4}" ry="${b-3.5}" fill="#b0783a"/></g>`).join('')}</svg>`);
@@ -97,7 +99,12 @@ const BG={
   rays_red:['Red sunrays','repeating-conic-gradient(from 0deg at 0 0,#C4122F 0 4deg,#FFD7E7 4deg 8deg)'],
   toile:['Toile',`${toileSvg('#8a5a3a','#f3e9d6')} 0 0/180px 180px`],toile_blue:['Blue toile',`${toileSvg('#24438f','#f2f4fa')} 0 0/180px 180px`],
   meadow:['Meadow flowers',`${meadow} 0 0/120px 120px`],holly:['Holly',`${holly} 0 0/110px 110px`],
-  stars_blue:['Blue stars',`${starsBlue} 0 0/100px 100px`],retro_tiles:['Retro flower tiles',`${retroTiles} 0 0/80px 80px`]
+  stars_blue:['Blue stars',`${starsBlue} 0 0/100px 100px`],retro_tiles:['Retro flower tiles',`${retroTiles} 0 0/80px 80px`],
+  // tonal papers: one colour with real paper texture (grain + fibres), for templates built around one or two colours
+  grid_blue:['Blue grid paper',`${grainLayer()},repeating-linear-gradient(0deg,transparent 0 99px,#8fb2e2 99px 101px) 0 0/100% 100px,repeating-linear-gradient(90deg,transparent 0 99px,#8fb2e2 99px 101px) 0 0/100px 100%,repeating-linear-gradient(0deg,transparent 0 19px,#c6d9f1 19px 20px) 0 0/100% 20px,repeating-linear-gradient(90deg,transparent 0 19px,#c6d9f1 19px 20px) 0 0/20px 100%,#fbfbf8`],
+  polka_choc:['Chocolate polka',`${grainLayer(.1)},radial-gradient(#f1b9c9 7px,transparent 7.5px) 0 0/44px 44px,radial-gradient(#f1b9c9 7px,transparent 7.5px) 22px 22px/44px 44px,#4a2a20`],
+  polka_cobalt:['Cobalt polka',`${grainLayer()},radial-gradient(#1d3fd8 5px,transparent 5.5px) 0 0/34px 34px,radial-gradient(#1d3fd8 5px,transparent 5.5px) 17px 17px/34px 34px,#f4f1ea`],
+  paper_pink:['Pink paper',`${grainLayer(.16)},#e8c3c9`],paper_sage:['Sage paper',`${grainLayer(.14)},#cfd6bf`],paper_cream:['Cream paper',`${grainLayer(.14)},#f3ece0`],paper_choc:['Chocolate paper',`${grainLayer(.12)},#4a2a20`]
 };
 
 const TEX=[
@@ -628,6 +635,34 @@ S_('q_goodvibes','coffee','good vibes quote retro orange groovy',160,t=>sv('0 0 
 S_('q_blessed','coffee','blessed script gold sparkle quote',135,t=>sv('0 0 150 74',`<defs>${GOLD('blg')}</defs><ellipse cx="75" cy="37" rx="71" ry="33" fill="#fbf6ec" stroke="#e6c46a" stroke-width="2"/>${TX(t,0,75,50,F.yt+' font-size="34" fill="url(#blg)" stroke="#8f6b1f" stroke-width=".8"')}${SPARK(24,20,6,'#e6c46a')}${SPARK(128,54,5,'#e6c46a')}`),{txt:['blessed']});
 S_('q_drinkread','coffee','drink coffee read books be happy quote',140,t=>sv('0 0 150 120',`<rect x="6" y="8" width="138" height="106" rx="3" fill="#e8d3b0"/><rect x="50" y="2" width="50" height="14" fill="#f6ecdc" opacity=".85" transform="rotate(-3 75 9)"/>${TX(t,0,75,44,F.cav+' font-size="20" fill="#3a1f10"')}${TX(t,1,75,70,F.cav+' font-size="20" fill="#3a1f10"')}${TX(t,2,75,98,F.yt+' font-size="22" fill="#b3122a"')}`),{txt:['drink coffee,','read books,','be happy']});
 S_('periodic_c','coffee','periodic table element c coffee science nerd',95,t=>sv('0 0 110 120',`<rect x="4" y="4" width="102" height="112" rx="4" fill="#fbf8f0" stroke="#3a1f10" stroke-width="3"/>${TX(t,2,14,24,F.arch+' font-size="12" fill="#3a1f10"','start')}${TX(t,0,55,78,F.arch+' font-size="56" fill="#8a4a1c"')}${TX(t,1,55,102,F.ser+' font-size="15" fill="#3a1f10"')}`),{txt:['C','Coffee','6']});
+
+/* Tonal pack: crayon doodles in four colours (flat, drawn straight on the paper), a binder clip, torn lined note paper and a handwritten
+   note scrap (editable, three lines). The crayon look is one SVG filter per sticker: a slight wobble (displacement) and waxy gaps
+   (a noise mask). Ids are prefixed with the sticker key. */
+{
+  const CRF=id=>`<filter id="${id}" x="-8%" y="-8%" width="116%" height="116%"><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" result="d"/><feTurbulence type="fractalNoise" baseFrequency="1.1" seed="8" result="g"/><feColorMatrix in="g" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.4 1.75" result="m"/><feComposite in="d" in2="m" operator="in"/></filter>`;
+  const pts=(n,ro,ri,cx=50,cy=50,rot=-90)=>[...Array(n*2)].map((_,i)=>{const r=i%2?ri:ro,a=(rot+i*180/n)*Math.PI/180;return `${(cx+r*Math.cos(a)).toFixed(1)} ${(cy+r*Math.sin(a)).toFixed(1)}`}).join(' L');
+  const hatch=(id,d,c,w=3)=>`<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity=".78">${[...Array(28)].map((_,i)=>`<path d="M${i*6-40} 102 ${i*6+12} -2"/>`).join('')}</g>`;
+  const outline=(d,c,w=2.6)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${w*.7}" stroke-linejoin="round" transform="translate(1.6 -1.2) rotate(1.5 50 50)" opacity=".8"/>`;
+  const CRAY={blue:['#2f55c9','cobalt blue'],pink:['#e48aac','pink'],sage:['#6e8b5c','sage green'],red:['#c4122f','red']};
+  const STAR='M'+pts(5,46,19,50,54)+'Z',BURST='M'+pts(8,48,13)+'Z',HEARTC='M50 86C30 70 10 56 12 34 14 18 34 12 50 30 66 12 86 18 88 34 90 56 70 70 50 86Z';
+  for(const [c,[col,nm]] of Object.entries(CRAY)){
+    const k=n=>`cray_${n}_${c}`,g=(n,body)=>`<defs>${CRF(k(n)+'f')}</defs><g filter="url(#${k(n)}f)">${body}</g>`;
+    S_(k('star'),'doodle',`crayon star hand drawn sketchy ${nm}`,130,sv('0 0 100 100',g('star',hatch(k('star')+'c',STAR,col)+outline(STAR,col))));
+    S_(k('burst'),'doodle',`crayon star burst compass sparkle hand drawn sketchy ${nm}`,140,sv('0 0 100 100',g('burst',hatch(k('burst')+'c',BURST,col,2.6)+outline(BURST,col,2.2))));
+    S_(k('heart'),'doodle',`crayon heart hand drawn sketchy ${nm}`,120,sv('0 0 100 100',g('heart',hatch(k('heart')+'c',HEARTC,col,2.4)+outline(HEARTC,col))));
+    S_(k('swirl'),'doodle',`crayon swirl loop scribble doodle hand drawn ${nm}`,150,sv('0 0 120 70',g('swirl',`<path d="M6 52C22 50 30 38 26 28 22 18 10 24 14 34 18 46 40 50 52 36 62 24 54 10 46 18 38 28 52 46 70 44 86 42 92 30 86 22 80 14 68 22 74 32 80 44 100 50 114 40" fill="none" stroke="${col}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`)));
+    for(const n of ['star','burst','heart','swirl'])STK[k(n)].flat=true}
+
+  S_('binder_clip','stationery','binder clip black metal paper clip office',120,sv('0 0 120 120',`<defs><linearGradient id="bdcB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#46464b"/><stop offset=".35" stop-color="#1a1a1d"/><stop offset="1" stop-color="#2c2c30"/></linearGradient><linearGradient id="bdcW" x1="0" x2="1"><stop offset="0" stop-color="#7d8189"/><stop offset=".5" stop-color="#f1f2f4"/><stop offset="1" stop-color="#8f939a"/></linearGradient></defs><path d="M38 62 30 12Q30 8 34 8H54Q58 8 58 12L56 62" fill="none" stroke="url(#bdcW)" stroke-width="4.5" stroke-linejoin="round"/><path d="M64 62 62 12Q62 8 66 8H86Q90 8 90 12L82 62" fill="none" stroke="url(#bdcW)" stroke-width="4.5" stroke-linejoin="round"/><path d="M22 58H98L108 108Q109 114 103 114H17Q11 114 12 108Z" fill="url(#bdcB)"/><path d="M24 62H96" stroke="#fff" stroke-opacity=".3" stroke-width="2.5"/><path d="M14 104Q60 109 106 104" stroke="#000" stroke-opacity=".4" stroke-width="3" fill="none"/><path d="M30 60Q30 54 37 54H83Q90 54 90 60" fill="none" stroke="#5c5f66" stroke-width="5"/>`));
+
+  S_('note_lined','stationery','torn lined note paper notebook page sheet',230,sv('0 0 220 280',`<defs><filter id="nlnS" x="-10%" y="-10%" width="120%" height="125%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-opacity=".22"/></filter></defs><g filter="url(#nlnS)"><path d="M6 6H214V252L205 258 197 251 188 259 178 252 170 260 160 253 150 259 141 252 131 258 121 251 111 259 101 252 92 258 82 251 72 259 62 252 52 258 43 251 33 259 23 252 14 258 6 252Z" fill="#fbf9f3"/></g>${[...Array(9)].map((_,i)=>`<path d="M6 ${58+i*22}H214" stroke="#b7cbe4" stroke-width="1"/>`).join('')}<path d="M40 6V252" stroke="#e08a8f" stroke-width="1.2"/>${[40,110,180].map(y=>`<circle cx="20" cy="${y}" r="6" fill="#efe9de"/>`).join('')}`));
+  STK.note_lined.flat=true;
+
+  // a scrap of paper with a few handwritten lines: three editable slots in pen
+  S_('note_hand','stationery','handwritten note paper scrap letter writing pen',220,t=>sv('0 0 220 150',`<defs><filter id="nthS" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2.5" stdDeviation="2.5" flood-opacity=".2"/></filter></defs><g filter="url(#nthS)"><path d="M8 10 52 6 98 11 146 5 212 9 210 140 168 144 120 139 74 145 30 140 10 143Z" fill="#f6f0e4"/></g>${TX(t,0,22,46,F.cav+' font-size="24" fill="#2d3a6b"','start')}${TX(t,1,22,84,F.cav+' font-size="24" fill="#2d3a6b"','start')}${TX(t,2,22,122,F.cav+' font-size="24" fill="#2d3a6b"','start')}`),{txt:['remember this:','slow mornings,','more of this.'],room:[176,176,176]});
+  STK.note_hand.flat=true;
+}
 }
 const FX={none:'Original',bw:'B&W',half:'Halftone',riso:'Riso grain',duopink:'Duotone pink',duoblue:'Duotone blue',duoyellow:'Duotone yellow',duored:'Duotone red',duolime:'Duotone lime'};
 const FLAT=['squig','tape','washi_red','washi_dots','washi_ging','confetti','postmark','passport','underline','circle_d','squiggle','arrow','arrow_curly','swirl','sparkle_d','star_d','heart_d','staple','asterisk','flower_d','crown'];for(const k of FLAT)if(STK[k])STK[k].flat=true;
@@ -741,16 +776,21 @@ async function fontFaces(body){
   return out.join('\n')}
 
 /* =============== TEXT, FRAMES, PALETTES =============== */
-const TSTY={caps:'Elegant caps',foil:'Foil balloon',foilc:'Balloon sticker',glit:'Glitter',rx:'Cut-outs: textured',rm:'Cut-outs: mono',rn:'Cut-outs: colour',bod:'Editorial',heavy:'Poster',groovy:'Groovy',bagel:'Bubble',outl:'Outline',cond:'Tall',rub:'Headline',mag:'Magazine',scp:'Script',hand:'Handwriting',mas:'Typewriter',lbl:'Label maker',box:'Box',neon:'Neon',pst:'Post-it',bub:'Sticker',chr:'Chrome',cur:'Curved'};
-const FRAMES={wavy:'Wavy',star:'Starburst',blob:'Blob',arch:'Arch',circle:'Circle',cut:'Die-cut',polaroid:'Polaroid',film:'Film strip',film3:'Film strip ×3',digicam:'Digital camera',music:'Music player',ruta:'Red gingham',gpola:'Gingham polaroid',rosa:'Pink gingham',locket:'Gold locket',vykort:'Postcard',postback:'Postcard back',tejp:'Taped',rivet:'Torn',free:'Cut-out',ingen:'None'};
+const TSTY={caps:'Elegant caps',key:'Keycaps',foil:'Foil balloon',foilc:'Balloon sticker',glit:'Glitter',rx:'Cut-outs: textured',rm:'Cut-outs: mono',rn:'Cut-outs: colour',bod:'Editorial',heavy:'Poster',groovy:'Groovy',bagel:'Bubble',outl:'Outline',cond:'Tall',rub:'Headline',mag:'Magazine',scp:'Script',hand:'Handwriting',mas:'Typewriter',lbl:'Label maker',box:'Box',neon:'Neon',pst:'Post-it',bub:'Sticker',chr:'Chrome',cur:'Curved'};
+const FRAMES={wavy:'Wavy',star:'Starburst',blob:'Blob',arch:'Arch',circle:'Circle',cut:'Die-cut',polaroid:'Polaroid',film:'Film strip',film3:'Film strip ×3',booth3:'Photobooth ×3',booth4:'Photobooth ×4',digicam:'Digital camera',music:'Music player',ruta:'Red gingham',gpola:'Gingham polaroid',rosa:'Pink gingham',locket:'Gold locket',vykort:'Postcard',postback:'Postcard back',tejp:'Taped',rivet:'Torn',free:'Cut-out',ingen:'None'};
 // Frames with their own default size (w × h of the photo area) and frames with editable text (like sticker slots, stored in it.tx)
-const FSIZE={vykort:[340,240],digicam:[220,165],film3:[420,130],music:[230,230],gpola:[230,240],locket:[230,210],postback:[120,150]};
+const FSIZE={booth3:[170,420],booth4:[150,500],vykort:[340,240],digicam:[220,165],film3:[420,130],music:[230,230],gpola:[230,240],locket:[230,210],postback:[120,150]};
 const FTX={music:['Our song','Artist']};
 const [HEARTCLIP,HEARTDIP]=(()=>{const P=[];for(let i=0;i<72;i++){const t=i/72*Math.PI*2;P.push([16*Math.sin(t)**3,-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))])}
   const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
   return [`polygon(${P.map(([x,y])=>`${((x-x0)/(x1-x0)*100).toFixed(1)}% ${((y-y0)/(y1-y0)*100).toFixed(1)}%`).join(',')})`,(P[0][1]-y0)/(y1-y0)]})();
 const ne=it=>it.edge===false?' noedge':'';
 // frames with extra parts around the photo area (ph)
+/* Photobooth strips: one photo per cell, kept in it.cells (null = empty), not it.src. Tapping an empty cell opens the file picker for
+   that cell (boothCell); several photos dropped or picked fill the empty cells in turn. Switching to another frame keeps the first photo. */
+const BOOTH={booth3:3,booth4:4};
+const cellsOf=it=>{const n=BOOTH[it.f]||0,c=Array.isArray(it.cells)?it.cells.slice(0,n):[];while(c.length<n)c.push(null);return c};
+let boothCell=null;
 const FDECO={
   digicam:(it,ph)=>`<div class="fr f-digicam${ne(it)}"><i class="dc-top"></i>${ph}<i class="dc-side"><b class="dc-pad"></b><b></b><b></b></i><i class="dc-lbl">DIGITAL</i><i class="dc-led"></i></div>`,
   locket:(it,ph)=>`<div class="fr f-locket${ne(it)}"><div class="lk" style="clip-path:${HEARTCLIP}">${ph}</div><i class="lk-bail" style="top:${Math.round(30+(it.h+28)*HEARTDIP-50)}px"></i></div>`,
@@ -899,7 +939,12 @@ const TPL={
    ['t','rn','BESTIES','',300,105,-3,.78],['x','lined',460,330,300,505,2],['p','polaroid',240,280,190,480,-7],['p','polaroid',240,280,410,520,6],['s','bow',300,330,0,.55],
    ['s','heart_felt',540,735,10,.55],['t','hand','us, always','#C4122F',255,770,-3,.6],
    ['t','scp','since 2014','#C4122F',900,115,-5,.55],['x','cotton',430,340,905,440,-3],['p','film',200,150,790,425,-4,.8],['p','circle',210,210,1030,435,0,1,'bw'],['s','tape',790,295,-8,.45],
-   ['t','mas','inside jokes: 847\ntrips together: 12\nbad decisions: classified','',900,705,-1,.66],['s','ace',1130,785,12,.55],['s','cherries',690,690,-10,.55]]}}}
+   ['t','mas','inside jokes: 847\ntrips together: 12\nbad decisions: classified','',900,705,-1,.66],['s','ace',1130,785,12,.55],['s','cherries',690,690,-10,.55]]}}},
+  {n:'Pink & cocoa',sw:'#e8c3c9',sf:{spread:{bg:['paper_pink','polka_choc'],i:[
+   ['s','note_lined',200,330,-4,1.3],['s','note_hand',240,560,3,1.05,['nights like these,','the four of us,','again soon.']],['p','cut',240,300,450,300,5,1,'bw'],['s','tape',450,140,-3,.5],
+   ['s','cray_star_pink',90,120,-12,.7],['t','key','encore','#4a2a20',300,770,-2,.5],['s','cray_heart_pink',530,700,12,.55],
+   ['x','paper_cream',360,450,905,430,3],['p','cut',250,300,960,445,4,1,'bw'],['s','binder_clip',960,270,2,.65],['p','booth4',150,500,760,430,-5,.85,'bw'],
+   ['t','mas','after hours','#4a2a20',930,600,3,.7],['s','cray_burst_pink',1105,735,10,1.2],['s','cray_swirl_pink',700,760,-6,.8]]}}}
  ],
  card:[
   {n:'Cheers',sw:'#d8283f',dark:1,sf:{front:{bg:['candy_wide'],i:[
@@ -947,7 +992,16 @@ const TPL={
    ['t','mas','exclusive:\nhow she did it','',150,720,-3,.62],['t','mas','inside: the\ncorner office','',560,780,3,.58],['s','barcode',130,905,0,.55],['t','scp','congrats, boss','#C4122F',470,905,-5,.38]]},
    inside:{bg:['white','white'],i:[['x','lined',480,560,330,460,-3],['t','mas','MEMO\n\nTo: you\nRe: your promotion\n\nWell deserved.\nCelebrate properly.','',330,440,-3,.82],
    ['s','clip',170,195,-10,.8],['p','polaroid',170,190,545,650,8],['s','cheers',200,830,-8,.75],
-   ['t','hand',"You worked so hard\nfor this. Enjoy it,\nyou deserve it.\n\ncheers,",'#0f0d0e',1050,430,-1,.85],['s','bottle',1290,800,10,.9],['t','lbl','corner office era','#0f0d0e',990,860,-3,.55]]}}}
+   ['t','hand',"You worked so hard\nfor this. Enjoy it,\nyou deserve it.\n\ncheers,",'#0f0d0e',1050,430,-1,.85],['s','bottle',1290,800,10,.9],['t','lbl','corner office era','#0f0d0e',990,860,-3,.55]]}}},
+  {n:'Cobalt notes',sw:'#1d3fd8',sf:{front:{bg:['grid_blue'],i:[
+   ['t','key','hello','#1d3fd8',350,105,-2,.6],['s','cray_burst_blue',575,300,10,1.5],
+   ['x','cobalt',410,310,250,335,-4,'wavy'],['p','ingen',372,272,250,335,-4,1,'none'],
+   ['p','polaroid',250,280,480,610,5],['x','cobalt',300,230,205,815,3,'wavy'],['p','ingen',268,198,205,815,3,1,'none'],
+   ['s','note_hand',545,885,-4,.8,['thank you for','all of it,','always.']],['s','cray_star_blue',95,585,-8,.8]]},
+   inside:{bg:['grid_blue','paper_cream'],i:[
+   ['s','note_lined',350,480,-2,2],['t','hand','dear you,\nthis is a little thank you\nfor every small thing.\nyou make it all better.','#1d3fd8',370,500,-2,.6],
+   ['s','cray_heart_blue',560,820,10,.9],['p','booth3',170,420,880,470,4,1.05,'duoblue'],['t','key','xo','#1d3fd8',1170,300,6,.6],
+   ['s','cray_burst_blue',1190,760,-8,1.1],['s','cray_swirl_blue',1090,880,0,.9]]}}}
  ],
  postcard:[
   {n:'Love mail',sw:'#b3122a',dark:1,sf:{front:{bg:['love_border'],i:[
@@ -976,7 +1030,13 @@ const TPL={
    ['t','caps','save the date','#5c1424',840,130,0,1],['t','bod','08 · 08 · 27','#5c1424',840,265,0,.6],['s','rings',840,385,0,.6],
    ['t','scp','Ella & Noah','#a8862e',840,495,-4,.78],['t','caps','Stockholm · Sweden','#5c1424',840,630,0,.75],['t','hand','formal invitation to follow','#5c1424',840,700,-2,.45]]},
    back:{bg:['ivory'],i:[['t','scp','with love','#a8862e',290,200,-4,.6],['t','hand','Save the evening for us.\nDinner, dancing and\nfar too much champagne.\n\nE & N','#5c1424',300,440,-1,.72],
-   ['s','pressed',470,690,20,.8],['t','hand','to: our favourite people','#5c1424',900,500,0,.5],['s','wax_seal',1120,240,6,.95,['E&N']]]}}}
+   ['s','pressed',470,690,20,.8],['t','hand','to: our favourite people','#5c1424',900,500,0,.5],['s','wax_seal',1120,240,6,.95,['E&N']]]}}},
+  {n:'Sage & cream',sw:'#cfd6bf',sf:{front:{bg:['paper_sage'],i:[
+   ['x','paper_cream',620,560,390,400,-2],['p','polaroid',300,300,290,380,-5,1,'bw'],['p','ingen',220,260,555,440,4,1,'bw'],['s','tape',555,290,3,.45],
+   ['t','bod','out of office','#3f5a2a',400,640,-2,.62],['p','booth3',170,420,960,390,5,1.1,'bw'],
+   ['t','key','away','#3f5a2a',960,710,-3,.45],['s','cray_burst_sage',800,115,12,1.1],['s','cray_swirl_sage',120,730,-8,.8]]},
+   back:{bg:['paper_cream'],i:[['t','scp','hello from here','#3f5a2a',290,190,-4,.6],['t','hand','Slow days, long walks\nand far too much coffee.\nWish you were here.','#3f5a2a',300,410,-1,.7],
+   ['s','cray_star_sage',470,640,10,.8],['s','cray_heart_sage',130,650,-10,.6],['t','hand','to: someone who would love this','#3f5a2a',900,500,0,.45]]}}}
  ],
  story:[
   {n:'Cheers to you',sw:'#d8283f',dark:1,sf:{story:{bg:['candy_wide'],i:[
@@ -1015,7 +1075,12 @@ const TPL={
    ['p','polaroid',170,170,180,715,-4,1,'none'],['p','polaroid',170,170,420,715,3,1,'bw'],['p','polaroid',170,170,660,715,-2,1,'none'],['p','polaroid',170,170,900,715,5,1,'none'],['p','polaroid',170,170,180,1035,-3,1,'bw'],['p','polaroid',170,170,420,1035,2,1,'none'],
    ['p','polaroid',170,170,660,1035,4,1,'none'],['p','polaroid',170,170,900,1035,-5,1,'none'],['p','polaroid',170,170,180,1355,3,1,'bw'],['p','polaroid',170,170,420,1355,-2,1,'none'],['p','polaroid',170,170,660,1355,5,1,'bw'],['p','polaroid',170,170,900,1355,-3,1,'none'],
    ['t','mas','JAN','',186,808,-4,.8],['t','mas','FEB','',415,808,3,.8],['t','mas','MAR','',663,808,-2,.8],['t','mas','APR','',892,808,5,.8],['t','mas','MAY','',185,1128,-3,.8],['t','mas','JUN','',417,1128,2,.8],['t','mas','JUL','',654,1128,4,.8],['t','mas','AUG','',908,1128,-5,.8],['t','mas','SEP','',175,1448,3,.8],['t','mas','OCT','',423,1448,-2,.8],['t','mas','NOV','',652,1448,5,.8],['t','mas','DEC','',905,1448,-3,.8],
-   ['s','memo_card',205,1745,-5,1.3,['best trip','']],['s','memo_tag',545,1790,3,1.25,['new favourite','']],['s','memo_card',880,1740,6,1.3,['word of the year','']]]}}}
+   ['s','memo_card',205,1745,-5,1.3,['best trip','']],['s','memo_tag',545,1790,3,1.25,['new favourite','']],['s','memo_card',880,1740,6,1.3,['word of the year','']]]}}},
+  {n:'Lately',sw:'#c4122f',sf:{story:{bg:['paper_cream'],i:[
+   ['t','key','lately','#c4122f',540,215,-2,1],['t','scp','a little photo diary','#c4122f',600,380,-4,.72],['s','cray_burst_red',920,420,10,1.2],
+   ['p','cut',430,520,330,880,-4,1,'bw'],['s','binder_clip',330,600,0,1.05],['p','booth4',150,500,830,900,5,1.25,'bw'],
+   ['s','note_lined',330,1470,-3,1.65],['t','hand','things that made\nme smile:\nthe light, you,\nslow sundays','#c4122f',345,1480,-3,.8],
+   ['s','cray_heart_red',840,1450,12,1.2],['p','polaroid',260,280,815,1580,6,1,'bw'],['s','cray_swirl_red',780,1850,-4,1.2],['s','cray_star_red',120,1830,-10,.9]]}}}
  ]
 };
 
@@ -1065,6 +1130,7 @@ function inner(it){
   if(it.t==='photo'){
     const ph0=fs=>`<span class="ph0" style="font-size:${fs}px"><span><b class="plus">+</b><br>add photo</span></span>`;
     let body=it.src?`<img src="${it.src}" alt="">`:ph0(Math.min(34,Math.max(16,Math.round(it.w/12))));
+    if(BOOTH[it.f])body=`<div class="bth">${cellsOf(it).map((s,i)=>`<div class="c" data-cell="${i}">${s?`<img src="${s}" alt="">`:ph0(Math.max(14,Math.round(it.w/9)))}</div>`).join('')}</div>`;
     if(it.f==='film3')body=`<div class="f3">${['18%','50%','82%'].map((p,i)=>`<div class="c">${it.src?`<img src="${it.src}" alt="" style="object-position:${p} 50%">`:i===1?ph0(Math.min(22,Math.max(14,Math.round(it.w/24)))):''}</div>`).join('')}</div>`;
     const clip=it.f==='wavy'?`clip-path:${wavy(it.w,it.h,9,40)};`:it.f==='rivet'?`clip-path:${torn(it.id,2)};`:it.f==='star'?`clip-path:polygon(${burst(11,50,36).split(' ').map(q=>q.split(',').map(v=>v+'%').join(' ')).join(',')});`:it.f==='blob'?`clip-path:polygon(${blobPts(it.id).split(' ').map(q=>q.split(',').map(v=>v+'%').join(' ')).join(',')});`:it.f==='locket'?`clip-path:${HEARTCLIP};`:'';
     const ph=`<div class="ph fx-${it.fx||'none'}" style="width:${it.w}px;height:${it.h}px;${clip}">${body}</div>`;
@@ -1081,6 +1147,9 @@ function inner(it){
   if(it.t==='paper'){const clip=it.sh==='blob'?`polygon(${blobPts(it.id,48,50,50,45,4,3).split(' ').map(q=>q.split(',').map(v=>v+'%').join(' ')).join(',')})`:it.sh==='wavy'?wavy(it.w,it.h):torn(it.id*7+1);
     return `<div class="pp"><div style="width:${it.w}px;height:${it.h}px;background:${(BG[it.k]||BG.white)[1]};clip-path:${clip}"></div></div>`}
   const c=it.c||'#C4122F';
+  // keycaps: every letter on its own keyboard key, a little tilted, the letter in the text colour
+  if(it.st==='key'){const r=rng((it.seed||1)*613+it.id);
+    return `<div class="kc" style="--c:${c}">${(it.txt||' ').split('\n').map(line=>`<div class="row">${[...line].map(ch=>ch===' '?'<b class="sp"></b>':`<b style="transform:rotate(${(r()*12-6).toFixed(1)}deg) translateY(${(r()*10-5).toFixed(1)}px)"><i>${esc(ch)}</i></b>`).join('')}</div>`).join('')}</div>`}
   if(it.st==='rn'){const r=rng((it.seed||1)*977+it.id);let n=0;
     return `<div class="rn">${(it.txt||' ').split('\n').map(line=>`<div class="row">${[...line].map(ch=>{
       if(ch===' ')return '<b class="sp"></b>';const bg=RBG[Math.floor(r()*RBG.length)],dark=['#141113','#C4122F','#47131C'].includes(bg);
@@ -1176,7 +1245,8 @@ function snap(it,d,off){const gx=$('#gx'),gy=$('#gy');gx.hidden=gy.hidden=true;i
   if(bx!==null){it.x=Math.round(bx);gx.style.left=bx+'px';gx.hidden=false}if(by!==null){it.y=Math.round(by);gy.style.top=by+'px';gy.hidden=false}}
 const endPtr=e=>{ptrs.delete(e.pointerId);rawp.delete(e.pointerId);if(gest&&ptrs.size<2){drop(gest.el);gest=null;save();placeFtb()}};
 function endOp(e,cancel){flush();endPtr(e);$('#gx').hidden=$('#gy').hidden=true;if(!op)return;const o=op;op=null;drop(o.el);
-  if(!o.moved){hist.pop();if(cancel)return;if(o.h)return placeFtb();if(o.it.t==='photo'&&!o.it.src&&!o.mp)$('#swapf').click();else if(o.it.t==='text'||isTxtStk(o.it))openTed(o.it,o.el)}else save();placeFtb()}
+  if(!o.moved){hist.pop();if(cancel)return;if(o.h)return placeFtb();if(o.it.t==='photo'&&BOOTH[o.it.f]&&!o.mp){const c=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-cell]');boothCell=c?+c.dataset.cell:null;if(c&&!cellsOf(o.it)[boothCell])$('#swapf').click()}
+    else if(o.it.t==='photo'&&!o.it.src&&!o.mp)$('#swapf').click();else if(o.it.t==='text'||isTxtStk(o.it))openTed(o.it,o.el)}else save();placeFtb()}
 window.addEventListener('pointerup',e=>endOp(e,false));
 window.addEventListener('pointercancel',e=>endOp(e,true));
 function select(id){sel=id;for(const el of itemsEl.children)el.classList.toggle('sel',+el.dataset.id===id);syncUI()}
@@ -1191,7 +1261,7 @@ function syncUI(){
     $(bar+' [data-a=swap]').hidden=!(it&&it.t==='photo');
     $(bar+' [data-a=cutout]').hidden=!(it&&it.t==='photo'&&it.src);
     $(bar+' [data-a=edge]').hidden=!(it&&(it.t==='sticker'||pc))}
-  if(it&&it.t==='photo'){$('#selbar [data-a=swap]').textContent=it.src?'Replace photo':'Add photo';$('#ftb [data-a=swap]').setAttribute('aria-label',it.src?'Replace photo':'Add photo')}
+  if(it&&it.t==='photo'){const has=BOOTH[it.f]?!cellsOf(it).includes(null):it.src;$('#selbar [data-a=swap]').textContent=has?'Replace photo':'Add photo';$('#ftb [data-a=swap]').setAttribute('aria-label',has?'Replace photo':'Add photo')}
   if(it){$('#selbar [data-a=edge]').textContent='Edge: '+(cut?'die-cut':'flat');const fe=$('#ftb [data-a=edge]');fe.setAttribute('aria-pressed',!!cut);fe.setAttribute('aria-label','Die-cut edge: '+(cut?'on':'off'))}
   $('#sellab').textContent=it?`${NAMES[it.t]} selected. Drag the dot above to rotate, the corner to resize.`:'Click anything on the page to edit it. Click a text to rewrite it.';
   if(it&&it.t==='photo'){frame=it.f;fx=it.fx||'none'}
@@ -1334,7 +1404,10 @@ document.body.addEventListener('click',e=>{
   else if(b.dataset.delsp){commit();const o=order(),i=o.indexOf(P().cur);delete P().surf[P().cur];o.splice(i,1);P().cur=o[Math.max(0,i-1)];sel=null;render();turn()}
   else if(b.dataset.tp)applyTpl(+b.dataset.tp);
   else if(b.dataset.fx){fx=b.dataset.fx;if(it&&it.t==='photo'){commit();it.fx=fx;changed(it)}else refreshPane()}
-  else if(b.dataset.f){frame=b.dataset.f;if(it&&it.t==='photo'){commit();const fs=FSIZE[frame];if(fs){it.w=fs[0];it.h=fs[1]}else if(FSIZE[it.f]){it.w=260;it.h=280}it.f=frame;changed(it)}else refreshPane()}
+  else if(b.dataset.f){frame=b.dataset.f;if(it&&it.t==='photo'){commit();const fs=FSIZE[frame];if(fs){it.w=fs[0];it.h=fs[1]}else if(FSIZE[it.f]){it.w=260;it.h=280}
+    // a photobooth keeps its photos in cells: moving in, the photo becomes the first cell; moving out, the first photo comes along
+    if(BOOTH[frame]&&!BOOTH[it.f]){it.cells=it.src?[it.src]:[];it.src=null}else if(!BOOTH[frame]&&BOOTH[it.f]){it.src=cellsOf(it).find(Boolean)||null;delete it.cells}
+    it.f=frame;if(BOOTH[frame])it.cells=cellsOf(it);changed(it)}else refreshPane()}
   else if(b.dataset.s){tsty=b.dataset.s;if(it&&it.t==='text'){commit();it.st=tsty;it.c=fitCol(tsty,it.c);changed(it)}else refreshPane()}
   else if(b.dataset.c){const v=b.dataset.c;if(SPECIAL[tsty])svar[tsty]=v;else tcol=v;if(it&&it.t==='text'){commit();it.c=v;changed(it)}else refreshPane()}
   else if(b.dataset.bg){commit();surf().bg[+b.dataset.side]=b.dataset.bg;renderPages();refreshPane();save()}
@@ -1388,7 +1461,10 @@ function readImg(file,cb){
   img.src=url;
 }
 function addPhoto(file,at){readImg(file,(src,ar)=>{const p=at||center();add({t:'photo',src,f:frame,fx,w:320,h:Math.min(Math.round(320*ar),560),x:p.x,y:p.y})})}
-function fill(it,file){readImg(file,src=>{commit();it.src=src;changed(it)})}
+function fill(it,file){readImg(file,src=>{commit();if(BOOTH[it.f]){const c=cellsOf(it),e=c.indexOf(null),i=boothCell!==null&&boothCell<c.length?boothCell:e>=0?e:0;c[i]=src;it.cells=c;boothCell=null}else it.src=src;changed(it)})}
+// fills a photobooth's empty cells with several files, starting at cell `from`; returns the files that didn't fit
+function fillCells(it,files,from=0){const c=cellsOf(it),free=[...c.keys()].filter(i=>!c[i]).sort((a,b)=>(a<from)-(b<from)||a-b),rest=[...files];
+  for(const i of free){const f=rest.shift();if(!f)break;readImg(f,src=>{commit();const now=cellsOf(it);now[i]=src;it.cells=now;changed(it)})}return rest}
 $('#file').onchange=e=>{[...e.target.files].forEach(f=>addPhoto(f));e.target.value=''};
 $('#swapf').onchange=e=>{const it=sel&&get(sel);if(it&&e.target.files[0])fill(it,e.target.files[0]);e.target.value=''};
 stage.addEventListener('dragover',e=>{e.preventDefault();$('#hint').hidden=false});
@@ -1396,9 +1472,12 @@ stage.addEventListener('dragleave',()=>{$('#hint').hidden=true});
 stage.addEventListener('drop',e=>{e.preventDefault();$('#hint').hidden=true;const files=[...e.dataTransfer.files];if(!files.length)return;
   if(files.some(f=>/\.gluemi$/i.test(f.name))){files.filter(f=>/\.gluemi$/i.test(f.name)).forEach(importFile);return}
   const el=e.target.closest('.it'),it=el&&get(+el.dataset.id);
-  if(it&&it.t==='photo')fill(it,files.shift());
-  const p=pt(e);files.forEach((f,i)=>addPhoto(f,{x:p.x+i*30,y:p.y+i*30}))});
+  let rest=files;
+  if(it&&it.t==='photo'&&BOOTH[it.f]){const c=e.target.closest('[data-cell]');rest=fillCells(it,files,c?+c.dataset.cell:0)}
+  else if(it&&it.t==='photo'){fill(it,files[0]);rest=files.slice(1)}
+  const p=pt(e);rest.forEach((f,i)=>addPhoto(f,{x:p.x+i*30,y:p.y+i*30}))});
 window.addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])];if(!f.length)return;e.preventDefault();const it=sel&&get(sel);
+  if(it&&it.t==='photo'&&BOOTH[it.f])return fillCells(it,f).forEach(x=>addPhoto(x));
   if(it&&it.t==='photo'&&!it.src)fill(it,f.shift());f.forEach(x=>addPhoto(x))});
 
 
@@ -1520,6 +1599,7 @@ function cleanItem(it){if(!it||typeof it!=='object'||Array.isArray(it))bad('item
     if(k==='txt'){if(typeof v!=='string')bad('txt');o.txt=v.slice(0,5000)}
     else if(k==='tx'){if(v===null){o.tx=null;continue}if(!Array.isArray(v)||v.length>12)bad('tx');o.tx=v.map(s=>s==null?null:String(s).slice(0,300))}
     else if(k==='src'){if(v!==null&&(typeof v!=='string'||!IMGURL.test(v)))bad('src');o.src=v}
+    else if(k==='cells'){if(!Array.isArray(v)||v.length>4||v.some(x=>x!==null&&(typeof x!=='string'||!IMGURL.test(x))))bad('cells');o.cells=[...v]}
     else if(typeof v==='number'){if(!isFinite(v))bad(k);o[k]=v}
     else if(typeof v==='string'){if(v.length>200||!SAFE.test(v))bad(k);o[k]=v}
     else if(typeof v==='boolean'||v===null)o[k]=v;
@@ -1644,7 +1724,7 @@ const b64u=u8=>btoa(String.fromCharCode(...u8)).replace(/\+/g,'-').replace(/\//g
 const ub64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
 async function pack(o){const cs=new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream('deflate-raw'));return b64u(new Uint8Array(await new Response(cs).arrayBuffer()))}
 async function unpack(s){const ds=new Blob([ub64(s)]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return JSON.parse(await new Response(ds).text())}
-$('#share').onclick=async()=>{const b=$('#share');try{const p=JSON.parse(JSON.stringify(P()));for(const sf of Object.values(p.surf))sf.items=sf.items.filter(o=>!(o.t==='sticker'&&o.src)).map(o=>o.t==='photo'?{...o,src:null}:o);
+$('#share').onclick=async()=>{const b=$('#share');try{const p=JSON.parse(JSON.stringify(P()));for(const sf of Object.values(p.surf))sf.items=sf.items.filter(o=>!(o.t==='sticker'&&o.src)).map(o=>o.t==='photo'?{...o,src:null,...(o.cells?{cells:o.cells.map(()=>null)}:{})}:o);
   if(!window.CompressionStream){say('Share links need a newer browser. Try the latest Chrome, Safari, Firefox or Edge.','error');return}
   const url=location.href.split('#')[0]+'#share='+(await pack({f:DB.fmt,p}));
   try{await navigator.clipboard.writeText(url);b.textContent='Link copied ✓';say('Link copied ✓ It carries your layout, text and stickers. Photos stay on your device.')}
@@ -1760,6 +1840,8 @@ seen.observe(hero);hero.addEventListener('offscreen',()=>{for(const w of pws)w.s
    Desktop: plays while hovered (paused over the arrows and dots, never with reduced motion), arrows fade in, dots and arrow keys navigate.
    Touch: horizontal scroll-snap swipe, no auto-play, 44px dots. Only the current template and its neighbours are rendered.
    A click on a preview opens the studio with that template; the text under it opens the format as before. */
+// on touch the dots are 44px targets, so only a window of DOTW around the current one shows (CSS hides [data-far])
+const DOTW=7;
 const canHoverMQ=matchMedia('(hover:hover) and (pointer:fine)'),stillMQ=matchMedia('(prefers-reduced-motion: reduce)'),coarseMQ=matchMedia('(pointer:coarse)');
 const nearIO=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){nearIO.unobserve(e.target);e.target.dispatchEvent(new Event('near'))}},{rootMargin:'300px 0px'});
 for(const card of $$('.fm')){const f=card.dataset.fmt,d=FMT[f].s[0],n=TPL[f].length,vis=card.querySelector('.vis'),label=card.querySelector('.row b').textContent,lc=label.toLowerCase();
@@ -1784,7 +1866,7 @@ for(const card of $$('.fm')){const f=card.dataset.fmt,d=FMT[f].s[0],n=TPL[f].len
   const warmUp=()=>{if(warm)return;warm=true;paint()};
   for(const ev of ['pointerenter','focusin','touchstart'])vis.addEventListener(ev,warmUp,{passive:true});
   const setCur=i=>{cur=mod(i);cap.textContent=`${TPL[f][cur].n} · ${cur+1}/${n}`;
-    dots.forEach((x,j)=>x.setAttribute('aria-current',j===cur));slides.forEach((s,j)=>s.tabIndex=j===cur?0:-1);paint()};
+    const d0=Math.max(0,Math.min(cur-3,dots.length-DOTW));dots.forEach((x,j)=>{x.setAttribute('aria-current',j===cur);x.toggleAttribute('data-far',j<d0||j>=d0+DOTW)});slides.forEach((s,j)=>s.tabIndex=j===cur?0:-1);paint()};
   // one step glides; wrapping round or jumping several steps cuts straight there instead of flying past unrendered slides
   const go=(i,focus)=>{warm=true;const j=mod(i),jump=stillMQ.matches||Math.abs(j-cur)>1;setCur(j);
     track.scrollTo({left:j*track.clientWidth,behavior:jump?'auto':'smooth'});if(focus)slides[j].focus({preventScroll:true})};
