@@ -654,7 +654,12 @@ S_('periodic_c','coffee','periodic table element c coffee science nerd',95,t=>sv
     S_(k('swirl'),'doodle',`crayon swirl loop scribble doodle hand drawn ${nm}`,150,sv('0 0 120 70',g('swirl',`<path d="M6 52C22 50 30 38 26 28 22 18 10 24 14 34 18 46 40 50 52 36 62 24 54 10 46 18 38 28 52 46 70 44 86 42 92 30 86 22 80 14 68 22 74 32 80 44 100 50 114 40" fill="none" stroke="${col}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`)));
     for(const n of ['star','burst','heart','swirl'])STK[k(n)].flat=true}
 
-  S_('binder_clip','stationery','binder clip black metal paper clip office',120,sv('0 0 120 120',`<defs><linearGradient id="bdcB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#46464b"/><stop offset=".35" stop-color="#1a1a1d"/><stop offset="1" stop-color="#2c2c30"/></linearGradient><linearGradient id="bdcW" x1="0" x2="1"><stop offset="0" stop-color="#7d8189"/><stop offset=".5" stop-color="#f1f2f4"/><stop offset="1" stop-color="#8f939a"/></linearGradient></defs><path d="M38 62 30 12Q30 8 34 8H54Q58 8 58 12L56 62" fill="none" stroke="url(#bdcW)" stroke-width="4.5" stroke-linejoin="round"/><path d="M64 62 62 12Q62 8 66 8H86Q90 8 90 12L82 62" fill="none" stroke="url(#bdcW)" stroke-width="4.5" stroke-linejoin="round"/><path d="M22 58H98L108 108Q109 114 103 114H17Q11 114 12 108Z" fill="url(#bdcB)"/><path d="M24 62H96" stroke="#fff" stroke-opacity=".3" stroke-width="2.5"/><path d="M14 104Q60 109 106 104" stroke="#000" stroke-opacity=".4" stroke-width="3" fill="none"/><path d="M30 60Q30 54 37 54H83Q90 54 90 60" fill="none" stroke="#5c5f66" stroke-width="5"/>`));
+  // binder clip: the body takes a colour (top, middle, bottom of its gradient); the wire handles stay steel. Black is the original key.
+  const BCLIP=(id,c)=>sv('0 0 120 120',`<defs><linearGradient id="${id}B" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset=".35" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></linearGradient><linearGradient id="${id}W" x1="0" x2="1"><stop offset="0" stop-color="#7d8189"/><stop offset=".5" stop-color="#f1f2f4"/><stop offset="1" stop-color="#8f939a"/></linearGradient></defs><path d="M38 62 30 12Q30 8 34 8H54Q58 8 58 12L56 62" fill="none" stroke="url(#${id}W)" stroke-width="4.5" stroke-linejoin="round"/><path d="M64 62 62 12Q62 8 66 8H86Q90 8 90 12L82 62" fill="none" stroke="url(#${id}W)" stroke-width="4.5" stroke-linejoin="round"/><path d="M22 58H98L108 108Q109 114 103 114H17Q11 114 12 108Z" fill="url(#${id}B)"/><path d="M24 62H96" stroke="#fff" stroke-opacity=".3" stroke-width="2.5"/><path d="M14 104Q60 109 106 104" stroke="#000" stroke-opacity=".4" stroke-width="3" fill="none"/><path d="M30 60Q30 54 37 54H83Q90 54 90 60" fill="none" stroke="${c[3]}" stroke-width="5"/>`);
+  S_('binder_clip','stationery','binder clip black metal paper clip office',120,BCLIP('bdc',['#46464b','#1a1a1d','#2c2c30','#5c5f66']));
+  for(const [k,n,c] of [['silver','silver grey steel',['#eef0f3','#a9adb4','#c7cad0','#8a8e96']],['red','red',['#e2485f','#b5122b','#c92a40','#8e1022']],['cocoa','cocoa brown chocolate',['#7a4c3c','#4a2a20','#5c3629','#38201a']],
+    ['cobalt','cobalt blue',['#4f6ff0','#1d3fd8','#2c4bdf','#15309f']],['sage','sage green',['#a7b89a','#6e8b5c','#7f9a6d','#52694a']]])
+    S_('binder_clip_'+k,'stationery',`binder clip ${n} metal paper clip office`,120,BCLIP('bdc'+k,c));
 
   S_('note_lined','stationery','torn lined note paper notebook page sheet',230,sv('0 0 220 280',`<defs><filter id="nlnS" x="-10%" y="-10%" width="120%" height="125%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-opacity=".22"/></filter></defs><g filter="url(#nlnS)"><path d="M6 6H214V252L205 258 197 251 188 259 178 252 170 260 160 253 150 259 141 252 131 258 121 251 111 259 101 252 92 258 82 251 72 259 62 252 52 258 43 251 33 259 23 252 14 258 6 252Z" fill="#fbf9f3"/></g>${[...Array(9)].map((_,i)=>`<path d="M6 ${58+i*22}H214" stroke="#b7cbe4" stroke-width="1"/>`).join('')}<path d="M40 6V252" stroke="#e08a8f" stroke-width="1.2"/>${[40,110,180].map(y=>`<circle cx="20" cy="${y}" r="6" fill="#efe9de"/>`).join('')}`));
   STK.note_lined.flat=true;
@@ -777,7 +782,7 @@ async function fontFaces(body){
 
 /* =============== TEXT, FRAMES, PALETTES =============== */
 const TSTY={caps:'Elegant caps',key:'Keycaps',foil:'Foil balloon',foilc:'Balloon sticker',glit:'Glitter',rx:'Cut-outs: textured',rm:'Cut-outs: mono',rn:'Cut-outs: colour',bod:'Editorial',heavy:'Poster',groovy:'Groovy',bagel:'Bubble',outl:'Outline',cond:'Tall',rub:'Headline',mag:'Magazine',scp:'Script',hand:'Handwriting',mas:'Typewriter',lbl:'Label maker',box:'Box',neon:'Neon',pst:'Post-it',bub:'Sticker',chr:'Chrome',cur:'Curved'};
-const FRAMES={wavy:'Wavy',star:'Starburst',blob:'Blob',arch:'Arch',circle:'Circle',cut:'Die-cut',polaroid:'Polaroid',film:'Film strip',film3:'Film strip ×3',booth3:'Photobooth ×3',booth4:'Photobooth ×4',digicam:'Digital camera',music:'Music player',ruta:'Red gingham',gpola:'Gingham polaroid',rosa:'Pink gingham',locket:'Gold locket',vykort:'Postcard',postback:'Postcard back',tejp:'Taped',rivet:'Torn',free:'Cut-out',ingen:'None'};
+const FRAMES={wavy:'Wavy',star:'Starburst',blob:'Blob',arch:'Arch',circle:'Circle',cut:'Die-cut',polaroid:'Polaroid',film:'Film strip',film3:'Film strip ×3',booth3:'Photobooth ×3',booth4:'Photobooth ×4',digicam:'Digital camera',music:'Music player',ruta:'Red gingham',gpola:'Gingham polaroid',rosa:'Pink gingham',locket:'Gold locket',vykort:'Postcard',postback:'Postcard back',tejp:'Taped',cobalt:'Cobalt border',rivet:'Torn',free:'Cut-out',ingen:'None'};
 // Frames with their own default size (w × h of the photo area) and frames with editable text (like sticker slots, stored in it.tx)
 const FSIZE={booth3:[170,420],booth4:[150,500],vykort:[340,240],digicam:[220,165],film3:[420,130],music:[230,230],gpola:[230,240],locket:[230,210],postback:[120,150]};
 const FTX={music:['Our song','Artist']};
@@ -941,9 +946,9 @@ const TPL={
    ['t','scp','since 2014','#C4122F',900,115,-5,.55],['x','cotton',430,340,905,440,-3],['p','film',200,150,790,425,-4,.8],['p','circle',210,210,1030,435,0,1,'bw'],['s','tape',790,295,-8,.45],
    ['t','mas','inside jokes: 847\ntrips together: 12\nbad decisions: classified','',900,705,-1,.66],['s','ace',1130,785,12,.55],['s','cherries',690,690,-10,.55]]}}},
   {n:'Pink & cocoa',sw:'#e8c3c9',sf:{spread:{bg:['paper_pink','polka_choc'],i:[
-   ['s','note_lined',200,330,-4,1.3],['s','note_hand',240,560,3,1.05,['nights like these,','the four of us,','again soon.']],['p','cut',240,300,450,300,5,1,'bw'],['s','tape',450,140,-3,.5],
+   ['s','note_lined',200,330,-4,1.3],['t','hand','a long table,\nfairy lights,\nnobody in\na hurry.','#4a2a20',205,350,-4,.56],['s','note_hand',240,560,3,1.05,['nights like these,','the four of us,','again soon.']],['p','cut',240,300,450,300,5,1,'bw'],['s','tape',450,140,-3,.5],
    ['s','cray_star_pink',90,120,-12,.7],['t','key','encore','#4a2a20',300,770,-2,.5],['s','cray_heart_pink',530,700,12,.55],
-   ['x','paper_cream',360,450,905,430,3],['p','cut',250,300,960,445,4,1,'bw'],['s','binder_clip',960,270,2,.65],['p','booth4',150,500,760,430,-5,.85,'bw'],
+   ['x','paper_cream',360,450,905,430,3],['p','cut',250,300,960,445,4,1,'bw'],['s','binder_clip_cocoa',960,270,2,.65],['p','booth4',150,500,760,430,-5,.85,'bw'],
    ['t','mas','after hours','#4a2a20',930,600,3,.7],['s','cray_burst_pink',1105,735,10,1.2],['s','cray_swirl_pink',700,760,-6,.8]]}}}
  ],
  card:[
@@ -995,8 +1000,8 @@ const TPL={
    ['t','hand',"You worked so hard\nfor this. Enjoy it,\nyou deserve it.\n\ncheers,",'#0f0d0e',1050,430,-1,.85],['s','bottle',1290,800,10,.9],['t','lbl','corner office era','#0f0d0e',990,860,-3,.55]]}}},
   {n:'Cobalt notes',sw:'#1d3fd8',sf:{front:{bg:['grid_blue'],i:[
    ['t','key','hello','#1d3fd8',350,105,-2,.6],['s','cray_burst_blue',575,300,10,1.5],
-   ['x','cobalt',410,310,250,335,-4,'wavy'],['p','ingen',372,272,250,335,-4,1,'none'],
-   ['p','polaroid',250,280,480,610,5],['x','cobalt',300,230,205,815,3,'wavy'],['p','ingen',268,198,205,815,3,1,'none'],
+   ['p','cobalt',372,272,250,335,-4,1,'none'],
+   ['p','polaroid',250,280,480,610,5],['p','cobalt',268,198,205,815,3,1,'none'],
    ['s','note_hand',545,885,-4,.8,['thank you for','all of it,','always.']],['s','cray_star_blue',95,585,-8,.8]]},
    inside:{bg:['grid_blue','paper_cream'],i:[
    ['s','note_lined',350,480,-2,2],['t','hand','dear you,\nthis is a little thank you\nfor every small thing.\nyou make it all better.','#1d3fd8',370,500,-2,.6],
@@ -1078,7 +1083,7 @@ const TPL={
    ['s','memo_card',205,1745,-5,1.3,['best trip','']],['s','memo_tag',545,1790,3,1.25,['new favourite','']],['s','memo_card',880,1740,6,1.3,['word of the year','']]]}}},
   {n:'Lately',sw:'#c4122f',sf:{story:{bg:['paper_cream'],i:[
    ['t','key','lately','#c4122f',540,215,-2,1],['t','scp','a little photo diary','#c4122f',600,380,-4,.72],['s','cray_burst_red',920,420,10,1.2],
-   ['p','cut',430,520,330,880,-4,1,'bw'],['s','binder_clip',330,600,0,1.05],['p','booth4',150,500,830,900,5,1.25,'bw'],
+   ['p','cut',430,520,330,880,-4,1,'bw'],['s','binder_clip_red',330,600,0,1.05],['p','booth4',150,500,830,900,5,1.25,'bw'],
    ['s','note_lined',330,1470,-3,1.65],['t','hand','things that made\nme smile:\nthe light, you,\nslow sundays','#c4122f',345,1480,-3,.8],
    ['s','cray_heart_red',840,1450,12,1.2],['p','polaroid',260,280,815,1580,6,1,'bw'],['s','cray_swirl_red',780,1850,-4,1.2],['s','cray_star_red',120,1830,-10,.9]]}}}
  ]

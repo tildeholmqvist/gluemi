@@ -45,10 +45,10 @@ test('the new papers, frames, text style and stickers are in the panels', async 
   for (const k of ['grid_blue', 'polka_choc', 'polka_cobalt', 'paper_pink', 'paper_sage', 'paper_cream', 'paper_choc'])
     await expect(page.locator(`#bgsets [data-bg="${k}"]`).first()).toBeAttached();
   await openTab(page, 'pics');
-  for (const k of ['booth3', 'booth4']) await expect(page.locator(`#frames [data-f="${k}"]`)).toBeAttached();
+  for (const k of ['booth3', 'booth4', 'cobalt']) await expect(page.locator(`#frames [data-f="${k}"]`)).toBeAttached();
   await openTab(page, 'txt');
   await expect(page.locator('#tstyles [data-s="key"]')).toHaveText('Keycaps');
-  const stk = await page.evaluate(() => ['binder_clip', 'note_lined', 'note_hand', ...['star', 'burst', 'heart', 'swirl'].flatMap(s => ['blue', 'pink', 'sage', 'red'].map(c => `cray_${s}_${c}`))]
+  const stk = await page.evaluate(() => ['binder_clip', ...['silver', 'red', 'cocoa', 'cobalt', 'sage'].map(c => `binder_clip_${c}`), 'note_lined', 'note_hand', ...['star', 'burst', 'heart', 'swirl'].flatMap(s => ['blue', 'pink', 'sage', 'red'].map(c => `cray_${s}_${c}`))]
     .filter(k => !STK[k] || !(STK[k].cat in CATS)));
   expect(stk).toEqual([]);
   // the handwritten note is an editable text sticker
@@ -99,4 +99,22 @@ test('cells from outside are checked: images only, at most four', async ({ page 
     return [ok([img, null, null]), ok([null, null, null]), ok(['javascript:alert(1)']), ok([img, img, img, img, img]), ok('nope')];
   });
   expect(r).toEqual([true, true, false, false, false]);
+});
+
+test('tonal templates use their own colours: matching binder clips, a cobalt border, a written note', async ({ page }) => {
+  await openStudio(page);
+  const r = await page.evaluate(() => {
+    const items = (f, n) => Object.values(TPL[f].find(t => t.n === n).sf).flatMap(s => s.i);
+    const clips = (f, n) => items(f, n).filter(a => a[0] === 's' && /^binder_clip/.test(a[1])).map(a => a[1]);
+    const book = items('book', 'Pink & cocoa'), card = items('card', 'Cobalt notes');
+    // the handwritten text that sits on the big lined note
+    const note = book.find(a => a[1] === 'note_lined'), onNote = book.find(a => a[0] === 't' && a[1] === 'hand' && Math.abs(a[4] - note[2]) < 60 && Math.abs(a[5] - note[3]) < 80);
+    return {
+      book: clips('book', 'Pink & cocoa'), story: clips('story', 'Lately'),
+      cobaltFrames: card.filter(a => a[0] === 'p' && a[1] === 'cobalt').length,
+      zigzag: card.some(a => a[0] === 'x' && a[1] === 'cobalt'),
+      note: onNote ? onNote[3] : null,
+    };
+  });
+  expect(r).toEqual({ book: ['binder_clip_cocoa'], story: ['binder_clip_red'], cobaltFrames: 2, zigzag: false, note: '#4a2a20' });
 });
