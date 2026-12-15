@@ -324,6 +324,7 @@ footer b{font:italic 400 26px 'Bodoni Moda',serif;color:var(--ink);font-weight:4
 .f-vykort{background:#f3ebdd;padding:20px}
 .f-vykort::after{content:"";position:absolute;right:30px;top:30px;width:62px;height:74px;border:3px dashed #C4122F;background:#f3ebddcc}
 .f-tejp{background:#fff;padding:10px}
+.f-cobalt{background:#1d3fd8;padding:9px;box-shadow:0 1px 2px #0002}
 .f-tejp::before,.f-tejp::after{content:"";position:absolute;width:110px;height:34px;background:#e9dcbdd0;z-index:2}
 .f-tejp::before{left:-30px;top:-6px;transform:rotate(-38deg)}.f-tejp::after{right:-30px;bottom:-6px;transform:rotate(-38deg)}
 .f-rund .ph{border-radius:50%;border:10px solid #fff}
