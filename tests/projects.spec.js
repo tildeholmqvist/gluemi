@@ -1,4 +1,4 @@
-// Projects and .gluemi files: several projects per format, Save as file / Export all pages / Open file.
+// My projects and .gluemi files: several projects per format, Save project file / Back up everything / Open project file…
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { openStudio, watchErrors } from './helpers.js';
@@ -14,7 +14,7 @@ const addPhoto = page => page.evaluate(() => {
 const bare = (page, sel) => page.evaluate(sel => { const p = eval(sel); const { id, name, ...q } = p; return JSON.parse(JSON.stringify(q)); }, sel);
 const openProjects = async page => { await page.locator('#projects').click(); await expect(page.locator('#proj [role=dialog]')).toBeVisible(); };
 
-test('Save as file → Open file gives back an identical page, photo included, as a new project', async ({ page }) => {
+test('Save project file → Open project file gives back an identical page, photo included, as a new project', async ({ page }) => {
   const errors = watchErrors(page);
   await openStudio(page);
   await page.evaluate(() => setFmt('card'));
@@ -71,7 +71,7 @@ test('a broken, foreign or newer file gives a friendly message and changes nothi
   expect(errors).toEqual([]);
 });
 
-test('Open file only adds: every existing project stays exactly as it was', async ({ page }) => {
+test('Open project file only adds: every existing project stays exactly as it was', async ({ page }) => {
   const errors = watchErrors(page);
   await openStudio(page);
   // some work in two formats, two books
@@ -81,7 +81,7 @@ test('Open file only adds: every existing project stays exactly as it was', asyn
   const snapshot = () => page.evaluate(() => JSON.stringify(Object.fromEntries(Object.keys(FMT).map(f => [f, projs(f)]))));
   const before = JSON.parse(await snapshot());
   const counts = Object.fromEntries(Object.entries(before).map(([f, l]) => [f, l.length]));
-  // a backup of everything, made by Export all pages
+  // a backup of everything, made by Back up everything
   await openProjects(page);
   const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#fall').click()]);
   expect(download.suggestedFilename()).toMatch(/^gluemi-\d{4}-\d{2}-\d{2}\.gluemi$/);
@@ -135,7 +135,7 @@ test('a share link opens as a new project instead of replacing the open one', as
   expect(await bare(page, "projs('card')[1]")).toEqual(own);
 });
 
-test('on iPhone, Save as file goes through the share sheet (Save to Files) and Open file accepts any file', async ({ page }, testInfo) => {
+test('on iPhone, Save project file goes through the share sheet (Save to Files) and Open project file accepts any file', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name === 'mobile', 'one run is enough: the iPhone is simulated by user agent');
   // pretend to be Safari on iPhone, with a share sheet that records what it was given
   await page.addInitScript(() => {
@@ -162,4 +162,23 @@ test('on iPhone, Save as file goes through the share sheet (Save to Files) and O
   await page.locator('#fopenb').click();
   await chooser;
   expect(await page.locator('#fopen').getAttribute('accept')).toBeNull();
+});
+
+test('the dialog names things plainly: My projects, Your projects + the format, file actions apart from Export', async ({ page }) => {
+  await openStudio(page);
+  await expect(page.locator('#projects')).toHaveText('My projects');
+  for (const [f, plural] of [['book', 'Books'], ['card', 'Cards'], ['postcard', 'Postcards'], ['story', 'Stories']]) {
+    await page.evaluate(f => setFmt(f), f);
+    await openProjects(page);
+    await expect(page.locator('#projh')).toHaveText('Your projects');
+    await expect(page.locator('#prf')).toHaveText(plural);
+    await expect(page.getByRole('dialog')).toHaveAccessibleName(`Your projects ${plural}`);
+    await page.keyboard.press('Escape');
+  }
+  await openProjects(page);
+  await expect(page.locator('#proj .mrow button')).toHaveText(['+ New story', 'Save project file', 'Back up everything', 'Open project file…']);
+  await expect(page.locator('#proj')).toContainText('Project files (.gluemi) open here in Gluemi, not by double-clicking.');
+  await page.locator('#pnew').click();
+  await expect(page.locator('#sellab')).toHaveText('Started “Story 2” ✓ Your other stories are under My projects.');
+  expect(await page.evaluate(() => Object.keys(FMT).map(fmtPl))).toEqual(['books', 'cards', 'postcards', 'stories']);
 });

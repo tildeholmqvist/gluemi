@@ -1093,7 +1093,7 @@ function pagesHTML(d,s){let h='';
 }
 function renderPages(){$('#pages').innerHTML=pagesHTML(sdef(),surf())}
 function miniHTML(fmt,ti){const d=FMT[fmt].s[0];return miniOf(fmt,build(fmt,ti).surf[d.k],d)}
-// A small picture of one surface s (template tiles, format previews, the Projects dialog)
+// A small picture of one surface s (template tiles, format previews, the My projects dialog)
 function miniOf(fmt,s,d=FMT[fmt].s[0]){dcMini=true;
   try{return `<div class="mini ${fmt}" style="width:${d.w}px;height:${d.h}px">${pagesHTML(d,s)}${[...s.items].sort((a,b)=>a.z-b.z).map(it=>`<div class="it" style="transform:${tf(it)};--s:${it.s}">${inner(it)}</div>`).join('')}</div>`}finally{dcMini=false}}
 const itemHTML=it=>`<div class="it${it.id===sel?' sel':''}" data-id="${it.id}" style="transform:${tf(it)};--s:${it.s};z-index:${it.z}">${inner(it)}${HANDLES}</div>`;
@@ -1537,7 +1537,7 @@ function cleanProj(f,p){if(!FMT[f]||!p||typeof p!=='object'||!p.surf||typeof p.s
 
 // --- .gluemi files
 const FERR={
-  notours:'This isn’t a Gluemi file. Choose a file that ends in .gluemi, made with “Save as file”.',
+  notours:'This isn’t a Gluemi file. Choose a file that ends in .gluemi, made with “Save project file”.',
   broken:'This Gluemi file is damaged, so it can’t be opened. If you have another copy, try that one.',
   newer:'This file was saved by a newer version of Gluemi. Reload this page to update, then open the file again.',
   empty:'This Gluemi file has no pages in it.',
@@ -1582,25 +1582,27 @@ async function saveFile(all){pjMeta();
   try{const list=all?Object.keys(FMT).flatMap(f=>projs(f).map(p=>[f,p])):[[DB.fmt,P()]];
     const name=all?`gluemi-${new Date().toISOString().slice(0,10)}.gluemi`:fileSlug(P().name)+'.gluemi';
     if(!await deliver(fileOf(list,all),name))return pmsg('Nothing was saved.');
-    pmsg(all?`Saved all ${list.length} projects in “${name}” ✓ Use Open file to bring them back, here or on another device.`:`Saved “${P().name}” as “${name}” ✓ The photos are inside the file.`)}
-  catch(e){console.error('Save as file failed',e);pmsg('Couldn’t save the file. Try again, or export the page as PNG or PDF to keep a picture of it.','error')}}
+    pmsg(all?`Saved all ${list.length} projects in “${name}” ✓ Use “Open project file…” to bring them back, here or on another device.`:`Saved “${P().name}” as “${name}” ✓ The photos are inside the file.`)}
+  catch(e){console.error('Save project file failed',e);pmsg('Couldn’t save the file. Try again, or export the page as PNG or PDF to keep a picture of it.','error')}}
 async function importFile(file){if(!file)return;
   try{if(file.size>200*1024*1024){const x=new Error('big');x.why='big';throw x}
     const added=addFrom(readGluemi(await file.text())),[f,p]=added[0];closeModal($('#proj'));
-    say(added.length>1?`Added ${added.length} projects ✓ “${p.name}” is open, the others are under Projects. Nothing you had was changed.`:`Opened “${p.name}” ✓ It’s a new ${f}. Your other work is still under Projects.`)}
-  catch(e){if(!e.why)console.error('Open file failed',e);pmsg(FERR[e.why]||'Couldn’t open this file. Try again.','error')}}
+    say(added.length>1?`Added ${added.length} projects ✓ “${p.name}” is open, the others are under My projects. Nothing you had was changed.`:`Opened “${p.name}” ✓ It’s a new ${f}. Your other work is still under My projects.`)}
+  catch(e){if(!e.why)console.error('Open project file failed',e);pmsg(FERR[e.why]||'Couldn’t open this file. Try again.','error')}}
 
-// --- the Projects dialog
+// --- the My projects dialog
+// "stories", not "storys": the plural of a format's name, for the dialog's subtitle and messages
+const fmtPl=f=>f.endsWith('y')?f.slice(0,-1)+'ies':f+'s';
 const pjFirst=(f,p)=>p.surf[f==='book'?(p.order||Object.keys(p.surf))[0]:FMT[f].s[0].k];
 function paintProj(){pjMeta();const f=DB.fmt,d=FMT[f].s[0],list=projs(f);
-  $('#prf').textContent=f+'s';$('#pnew').textContent='+ New '+f;$('#plist').className='pjs '+f;
+  $('#prf').textContent=Cap(fmtPl(f));$('#pnew').textContent='+ New '+f;$('#plist').className='pjs '+f;
   $('#plist').innerHTML=list.map((p,i)=>{const n=f==='book'?(p.order||Object.keys(p.surf)).length:0;
     return `<li class="pj"><button class="pjo" data-pj="${p.id}"${i?'':' aria-current="true"'}><span class="pv" style="aspect-ratio:${d.w}/${d.h}" aria-hidden="true">${miniOf(f,pjFirst(f,p),d)}</span><b>${esc(p.name)}</b><small>${i?'Open':'Open now'}${n?` · ${n} spread${n>1?'s':''}`:''}</small></button>`+
       (list.length>1?`<button class="pjx" data-pjdel="${p.id}" aria-label="Delete ${esc(p.name)}">Delete</button>`:'')+'</li>'}).join('');
   requestAnimationFrame(()=>{for(const v of $$('#plist .pv')){const m=v.firstElementChild;if(m)m.style.setProperty('--k',v.clientWidth/d.w)}})}
 $('#projects').onclick=()=>{paintProj();$('#pmsg').textContent='';openModal($('#proj'))};
 $('#prmx').onclick=()=>closeModal($('#proj'));$('#proj').addEventListener('click',e=>{if(e.target.id==='proj')closeModal($('#proj'))});
-$('#pnew').onclick=()=>{const p=newProj(DB.fmt);closeModal($('#proj'));say(`Started “${p.name}” ✓ Your other ${DB.fmt}s are under Projects.`)};
+$('#pnew').onclick=()=>{const p=newProj(DB.fmt);closeModal($('#proj'));say(`Started “${p.name}” ✓ Your other ${fmtPl(DB.fmt)} are under My projects.`)};
 $('#plist').addEventListener('click',e=>{const o=e.target.closest('[data-pj]'),x=e.target.closest('[data-pjdel]');
   if(o){openProj(DB.fmt,o.dataset.pj);closeModal($('#proj'));say(`Opened “${P().name}”.`);return}
   if(!x)return;
@@ -1624,7 +1626,7 @@ $('#share').onclick=async()=>{const b=$('#share');try{const p=JSON.parse(JSON.st
   catch(e){history.replaceState(null,'',url);b.textContent='Copy from the address bar';say('Your browser didn’t allow copying, so the link is now in the address bar. Copy it from there.','error')}}
   catch(e){console.error('share failed',e);say('Couldn’t make a share link for this page. Try again.','error')}setTimeout(()=>b.textContent='Share link',2600)};
 if(location.hash.startsWith('#share=')){unpack(location.hash.slice(7)).then(o=>{if(!o||!FMT[o.f])throw new Error('bad share');const p=cleanProj(o.f,o.p);p.id=pjId();p.name=pjName(o.f,'Shared '+o.f);shelf(o.f).push(p);
-  history.replaceState(null,'',location.pathname+location.search);/* a reload must not add it again */openProj(o.f,p.id);$('#studio').scrollIntoView();say('Opened a shared page ✓ It’s a new project, so your own work is still under Projects. Add your own photos to the empty frames.')})
+  history.replaceState(null,'',location.pathname+location.search);/* a reload must not add it again */openProj(o.f,p.id);$('#studio').scrollIntoView();say('Opened a shared page ✓ It’s a new project, so your own work is still under My projects. Add your own photos to the empty frames.')})
   .catch(e=>{console.warn('share link',e);say('This share link looks incomplete, so it couldn’t be opened. Ask for a new link, or start from a template.','error')})}
 
 /* =============== AI CUT-OUT =============== */

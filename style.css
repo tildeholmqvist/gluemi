@@ -142,6 +142,7 @@ nav .go{border:1px solid var(--ink);padding:9px 18px;border-radius:999px}nav .li
 @media(pointer:coarse){.pjx{min-height:44px}}
 @media(max-width:700px){.pjs,.pjs.book,.pjs.postcard{grid-template-columns:1fr 1fr;gap:14px 10px}.pjo{font-size:17px}}
 @media(prefers-reduced-motion:reduce){.pj .pv{transition:none}.pjo:hover .pv{transform:none}}
+.prfmt{margin:-8px 0 10px;font:400 11.5px 'Courier Prime',monospace;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
 .msub{margin:26px 0 0;font:400 11.5px 'Courier Prime',monospace;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
 .pgrid .pv{position:relative;width:100%;aspect-ratio:1200/840;overflow:hidden;border-radius:4px;background:#fff}
 .pgrid .pv .mini{opacity:1;transform:scale(var(--k))}

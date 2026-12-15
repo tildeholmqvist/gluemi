@@ -67,7 +67,7 @@ test('the export dialog: focus moves in, Tab stays in, Esc closes and gives focu
   await expect(open).toBeFocused();
 });
 
-test('the Projects dialog: named buttons, no axe issues, Esc gives focus back', async ({ page }) => {
+test('the My projects dialog: named buttons, no axe issues, Esc gives focus back', async ({ page }) => {
   await openStudio(page);
   await page.evaluate(() => newProj(DB.fmt)); // two projects, so each also gets a Delete button
   const open = page.locator('#projects');
