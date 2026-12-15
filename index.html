@@ -96,7 +96,7 @@
   <div>
     <h1 class="word" aria-label="Gluemi">
       <span class="pw" data-d=".6"><span class="L2" aria-hidden="true" style="--i:0;--r:-4deg;--y:4px;--fx:-60vw;--fy:-30vh;font-family:'Bodoni Moda';background-color:#1d3fd8;color:#ffe600">G</span></span>
-      <span class="pw" data-d="-.9"><span class="L2" aria-hidden="true" style="--i:1;--r:3deg;--z:.92em;--fx:-30vw;--fy:60vh;font-family:'Instrument Serif';font-style:italic;background-color:#ffe600;color:#0f0d0e">l</span></span>
+      <span class="pw" data-d="-.9"><span class="L2" aria-hidden="true" style="--i:1;--r:3deg;--z:.92em;--fx:-30vw;--fy:60vh;font-family:'Instrument Serif';font-style:italic;background-color:#ffe600;color:#0f0d0e">L</span></span>
       <span class="pw" data-d=".4"><span class="L2" aria-hidden="true" style="--i:2;--r:-2deg;--y:-8px;--z:.96em;--fx:-10vw;--fy:-70vh;font-family:Anton;background-color:#ff3d8b;color:#fff">U</span></span>
       <span class="pw" data-d="-.5"><span class="L2" aria-hidden="true" style="--i:3;--r:5deg;--z:.86em;--fx:10vw;--fy:70vh;font-family:'Archivo Black';background-color:#c6f432;color:#0f0d0e">E</span></span>
       <span class="pw" data-d=".8"><span class="L2" aria-hidden="true" style="--i:4;--r:-5deg;--y:8px;--z:.94em;--fx:35vw;--fy:-65vh;font-family:'Courier Prime';font-weight:700;background-color:#ff6a13;color:#fff">m</span></span>
@@ -123,7 +123,7 @@ const HC=[['#1d3fd8','#ffe600'],['#ffe600','#0f0d0e'],['#ff3d8b','#fff'],['#c6f4
  document.querySelectorAll('.L2').forEach((el,i)=>{let f;do{f=HF[Math.floor(Math.random()*HF.length)]}while(f===prev);prev=f;const c=pairs[i%pairs.length];
   el.style.fontFamily=f;el.style.fontStyle=/Serif|Bodoni|Playfair/.test(f)&&Math.random()<.5?'italic':'normal';el.style.fontWeight=/Courier|Playfair/.test(f)?'700':'400';
   el.style.backgroundColor=c[0];el.style.color=c[1];el.style.outline=c[0]==='#fff'||c[0]==='#f4efe6'?'1px solid #0f0d0e14':'none';
-  el.style.textTransform=Math.random()<.65?'uppercase':'lowercase';el.style.setProperty('--r',(Math.random()*12-6).toFixed(1)+'deg');el.style.setProperty('--y',Math.round(Math.random()*16-8)+'px');
+  el.style.textTransform=el.textContent.toUpperCase()==='L'||Math.random()<.65?'uppercase':'lowercase';   // the L stays a capital: a lowercase l reads as an Iel.style.setProperty('--r',(Math.random()*12-6).toFixed(1)+'deg');el.style.setProperty('--y',Math.round(Math.random()*16-8)+'px');
   el.style.clipPath=cut(Math.floor(Math.random()*99999))});}
 </script>
 <section class="make" id="make">

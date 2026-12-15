@@ -37,7 +37,7 @@ body{margin:0}
 </div>
 <script>
 // cut-out letters in the hero's colour pairs, each with a jagged scissor-cut edge
-const L=[['G',"'Bodoni Moda'",'normal',400,'#1d3fd8','#ffe600',-4,6],['l',"'Instrument Serif'",'italic',400,'#ffe600','#0f0d0e',3,0],['U','Anton','normal',400,'#ff3d8b','#fff',-2,-10],
+const L=[['G',"'Bodoni Moda'",'normal',400,'#1d3fd8','#ffe600',-4,6],['L',"'Instrument Serif'",'italic',400,'#ffe600','#0f0d0e',3,0],['U','Anton','normal',400,'#ff3d8b','#fff',-2,-10],
  ['E',"'Archivo Black'",'normal',400,'#c6f432','#0f0d0e',5,4],['m',"'Courier Prime'",'normal',700,'#ff6a13','#fff',-5,10],['I',"'Playfair Display'",'italic',800,'#fff','#1d3fd8',2,-2]];
 let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;
 const cut=()=>{const p=[];for(let i=0;i<=8;i++)p.push(`${i*12.5}% ${(r()*4).toFixed(1)}%`);for(let i=0;i<=8;i++)p.push(`${100-r()*4}% ${i*12.5}%`);for(let i=8;i>=0;i--)p.push(`${i*12.5}% ${100-r()*4}%`);for(let i=8;i>=0;i--)p.push(`${(r()*4).toFixed(1)}% ${i*12.5}%`);return `polygon(${p.join(',')})`};

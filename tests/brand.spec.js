@@ -2,19 +2,30 @@
 import { test, expect } from '@playwright/test';
 import { watchErrors } from './helpers.js';
 
-test('the hero spells GLUEMI, and every letter may come out in either case', async ({ page }) => {
+test('the hero spells GLUEMI; the L is always a capital, the other letters come out in either case', async ({ page }) => {
   await page.goto('./', { waitUntil: 'load' });
   await expect(page.locator('.hero h1')).toHaveAttribute('aria-label', 'Gluemi');
   expect((await page.locator('.hero .L2').allTextContents()).join('').toUpperCase()).toBe('GLUEMI');
-  // no letter is forced to capitals any more (the old L rule): with a fixed sequence of random numbers, each one comes out lowercase on some visit
+  // with a fixed sequence of random numbers per visit: the L is uppercase every time (a lowercase l reads as an I),
+  // every other letter is lowercase on some visit, so the mix still varies
   const lower = new Set();
   for (let seed = 1; seed <= 30; seed++) {
     await page.addInitScript(s => { let t = s; Math.random = () => ((t = (t * 48271) % 2147483647) / 2147483647); }, seed * 104729 + 12345);
     await page.reload({ waitUntil: 'domcontentloaded' });
-    const cases = await page.locator('.hero .L2').evaluateAll(els => els.map(e => [e.textContent.toUpperCase(), e.style.textTransform]));
-    for (const [c, tt] of cases) { expect(['uppercase', 'lowercase']).toContain(tt); if (tt === 'lowercase') lower.add(c); }
+    const cases = await page.locator('.hero .L2').evaluateAll(els => els.map(e => [e.textContent.toUpperCase(), getComputedStyle(e).textTransform]));
+    for (const [c, tt] of cases) {
+      expect(['uppercase', 'lowercase']).toContain(tt);
+      if (c === 'L') expect(tt, `seed ${seed}`).toBe('uppercase');
+      if (tt === 'lowercase') lower.add(c);
+    }
   }
-  expect([...lower].sort().join('')).toBe('EGILMU');
+  expect([...lower].sort().join('')).toBe('EGIMU');
+  // without JavaScript the markup's own letter is a capital too
+  expect(await page.locator('.hero .L2').nth(1).textContent()).toBe('L');
+  // clicking a letter re-cuts it but keeps its case
+  const L = page.locator('.hero .L2').nth(1);
+  for (let i = 0; i < 5; i++) await L.click();
+  expect(await L.evaluate(e => getComputedStyle(e).textTransform)).toBe('uppercase');
 });
 
 test('the self-hosted hero typefaces have every glyph of GLUEMI and gluemi', async ({ page }) => {
