@@ -22,6 +22,7 @@ A digital scrapbook studio. Pick a format, start from a template and make it you
 - **Editing:** drag, rotate, resize, snap guides, arrow-key nudging, undo, pinch and rotate on touch
 - **Export:** PNG, PDF and all book spreads as one PDF
 - **Share link:** the layout, text and stickers are packed into the URL
+- **Projects and backups:** several projects per format; save one, or everything, as a `.gluemi` file with the photos inside, and open it again on any device (on iPhone through Save to Files)
 - **Installable app that works offline:** add Gluemi to your home screen or dock; after the first visit it opens without internet
 - **Private by design:** no accounts, no cookies, no analytics. Work stays in your browser ([privacy](https://tildeholmqvist.github.io/gluemi/privacy.html))
 
