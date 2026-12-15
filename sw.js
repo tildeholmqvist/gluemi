@@ -4,7 +4,7 @@
    The app shell is served from the cache first, so a new version only reaches people when this file changes:
    the browser sees a different sw.js, installs it next to the old one, and the page offers "New version available – Refresh".
    CI checks this on pull requests. */
-const CACHE_VERSION = 'v9';
+const CACHE_VERSION = 'v10';
 const SHELL = 'gluemi-shell-' + CACHE_VERSION;
 // Libraries, Google Fonts and the AI cut-out models, kept across versions: their URLs are pinned, so they never go stale,
 // and the cut-out model is big enough that nobody should download it twice.

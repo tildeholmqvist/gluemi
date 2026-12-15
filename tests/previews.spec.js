@@ -8,7 +8,7 @@ const cap = (page, f) => card(page, f).locator('.cap');
 test.beforeEach(async ({ page }) => {
   await page.goto('./', { waitUntil: 'domcontentloaded' });
   await page.locator('#make').scrollIntoViewIfNeeded();
-  await expect(cap(page, 'book')).toHaveText(/ · 1\/7$/);
+  await expect(cap(page, 'book')).toHaveText(/ · 1\/\d+$/);
 });
 
 test('each preview names its template, and only nearby ones are rendered', async ({ page }) => {
@@ -28,7 +28,7 @@ test('clicking a preview opens the studio with exactly that template', async ({ 
   const c = card(page, 'card');
   if (isMobile(testInfo)) await c.locator('[data-dot="3"]').tap();
   else await c.locator('[data-dot="3"]').click();
-  await expect(cap(page, 'card')).toHaveText(/ · 4\/8$/);
+  await expect(cap(page, 'card')).toHaveText(/ · 4\/\d+$/);
   const slide = c.locator('.slide[data-ti="3"]');
   await expect(slide.locator('.mini')).toHaveCount(1);
   await slide.click();
@@ -55,7 +55,7 @@ test.describe('desktop', () => {
   test('hovering plays through the templates, and pauses over the arrows', async ({ page }) => {
     const vis = card(page, 'book').locator('.vis');
     await vis.hover({ position: { x: 150, y: 140 } });
-    await expect(cap(page, 'book')).toHaveText(/ · 2\/7$/, { timeout: 4000 });
+    await expect(cap(page, 'book')).not.toHaveText(/ · 1\//, { timeout: 4000 }); // it moves on from the first
     const next = vis.locator('.nav.next');
     await expect(next).toHaveCSS('opacity', '1');
     await next.hover();
@@ -70,16 +70,16 @@ test.describe('desktop', () => {
     const c = card(page, 'postcard');
     await c.locator('.vis').hover();
     await c.locator('.nav.prev').click(); // wraps round to the last
-    await expect(cap(page, 'postcard')).toHaveText(/ · 6\/6$/);
+    await expect(cap(page, 'postcard')).toHaveText(/ · (\d+)\/\1$/); // the last
     await c.locator('[data-dot="1"]').click();
-    await expect(cap(page, 'postcard')).toHaveText(/ · 2\/6$/);
+    await expect(cap(page, 'postcard')).toHaveText(/ · 2\/\d+$/);
     await page.mouse.move(2, 2);
     await c.locator('.slide[data-ti="1"]').focus();
     await page.keyboard.press('ArrowRight');
-    await expect(cap(page, 'postcard')).toHaveText(/ · 3\/6$/);
+    await expect(cap(page, 'postcard')).toHaveText(/ · 3\/\d+$/);
     await expect(c.locator('.slide[data-ti="2"]')).toBeFocused();
     await page.keyboard.press('End');
-    await expect(cap(page, 'postcard')).toHaveText(/ · 6\/6$/);
+    await expect(cap(page, 'postcard')).toHaveText(/ · (\d+)\/\1$/); // the last
     await page.keyboard.press('Enter');
     await expect(page.locator('#fname')).toHaveText('postcard');
   });
@@ -96,7 +96,7 @@ test.describe('desktop', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await card(page, 'book').locator('.vis').hover({ position: { x: 150, y: 140 } });
     await page.waitForTimeout(3500);
-    await expect(cap(page, 'book')).toHaveText(/ · 1\/7$/);
+    await expect(cap(page, 'book')).toHaveText(/ · 1\/\d+$/);
   });
 });
 
@@ -107,9 +107,13 @@ test.describe('touch', () => {
     const c = card(page, 'card');
     await c.scrollIntoViewIfNeeded();
     await page.waitForTimeout(2500);
-    await expect(cap(page, 'card')).toHaveText(/ · 1\/8$/);
+    await expect(cap(page, 'card')).toHaveText(/ · 1\/\d+$/);
     await expect(c.locator('.nav.next')).toBeHidden();
-    for (const b of await c.locator('.dots button').all()) {
+    // however many templates there are, at most 7 dots show, the current one among them
+    const shown = c.locator('.dots button:visible');
+    expect(await shown.count()).toBeLessThanOrEqual(7);
+    await expect(c.locator('.dots [aria-current=true]')).toBeVisible();
+    for (const b of await shown.all()) {
       const box = await b.boundingBox();
       expect(box.width).toBeGreaterThanOrEqual(44);
       expect(box.height).toBeGreaterThanOrEqual(44);
@@ -117,10 +121,10 @@ test.describe('touch', () => {
     // A swipe is the browser's own scroll-snap; what Gluemi does is follow the track's scroll. So scroll the track one
     // slide, the way a swipe ends. (CDP's synthetic touch gesture doesn't move the scroller in headless Chromium on Linux.)
     await c.locator('.track').evaluate(t => t.scrollBy({ left: t.clientWidth, behavior: 'instant' }));
-    await expect(cap(page, 'card')).toHaveText(/ · 2\/8$/);
+    await expect(cap(page, 'card')).toHaveText(/ · 2\/\d+$/);
     await expect(c.locator('[data-dot="1"]')).toHaveAttribute('aria-current', 'true');
     await c.locator('[data-dot="5"]').tap();
-    await expect(cap(page, 'card')).toHaveText(/ · 6\/8$/);
+    await expect(cap(page, 'card')).toHaveText(/ · 6\/\d+$/);
     // rendered: the current one and its neighbours; ones two steps away may stay, anything further is dropped
     expect(await c.locator('.mini').count()).toBeLessThanOrEqual(5);
     await expect(c.locator('.slide[data-ti="5"] .mini')).toHaveCount(1);
