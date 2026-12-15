@@ -1419,7 +1419,7 @@ let modalBack=null;
 function openModal(m){if(!m.hidden)return;modalBack=document.activeElement;m.hidden=false;requestAnimationFrame(()=>m.querySelector('.mx').focus())}
 function closeModal(m){if(m.hidden)return;m.hidden=true;if(modalBack&&document.contains(modalBack))modalBack.focus();modalBack=null}
 document.addEventListener('keydown',e=>{const m=$('.modal:not([hidden])');if(!m)return;
-  if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();closeModal(m)}
+  if(e.key==='Escape'){if(e.target.matches&&e.target.matches('.pjin'))return;/* the name field's own Esc cancels the rename */e.preventDefault();e.stopImmediatePropagation();closeModal(m)}
   else if(e.key==='Tab'){const f=[...m.querySelectorAll('button,a[href],input,textarea,select')].filter(x=>!x.disabled&&x.getClientRects().length);if(!f.length)return;
     const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}else if(!m.contains(document.activeElement)){e.preventDefault();a.focus()}}},true);
 
@@ -1597,13 +1597,27 @@ const pjFirst=(f,p)=>p.surf[f==='book'?(p.order||Object.keys(p.surf))[0]:FMT[f].
 function paintProj(){pjMeta();const f=DB.fmt,d=FMT[f].s[0],list=projs(f);
   $('#prf').textContent=Cap(fmtPl(f));$('#pnew').textContent='+ New '+f;$('#plist').className='pjs '+f;
   $('#plist').innerHTML=list.map((p,i)=>{const n=f==='book'?(p.order||Object.keys(p.surf)).length:0;
-    return `<li class="pj"><button class="pjo" data-pj="${p.id}"${i?'':' aria-current="true"'}><span class="pv" style="aspect-ratio:${d.w}/${d.h}" aria-hidden="true">${miniOf(f,pjFirst(f,p),d)}</span><b>${esc(p.name)}</b><small>${i?'Open':'Open now'}${n?` · ${n} spread${n>1?'s':''}`:''}</small></button>`+
+    // the thumbnail opens the project; the name is its own button that turns into a text field (renaming)
+    return `<li class="pj"><button class="pjo" data-pj="${p.id}"${i?'':' aria-current="true"'}><span class="pv" style="aspect-ratio:${d.w}/${d.h}" aria-hidden="true">${miniOf(f,pjFirst(f,p),d)}</span><span class="sr-only">${i?`Open “${esc(p.name)}”`:`“${esc(p.name)}” is open`}</span></button>`+
+      `<button class="pjn" data-pjren="${p.id}" aria-label="${esc(p.name)}, rename" title="Rename">${esc(p.name)}</button><small>${i?'Open':'Open now'}${n?` · ${n} spread${n>1?'s':''}`:''}</small>`+
       (list.length>1?`<button class="pjx" data-pjdel="${p.id}" aria-label="Delete ${esc(p.name)}">Delete</button>`:'')+'</li>'}).join('');
   requestAnimationFrame(()=>{for(const v of $$('#plist .pv')){const m=v.firstElementChild;if(m)m.style.setProperty('--k',v.clientWidth/d.w)}})}
 $('#projects').onclick=()=>{paintProj();$('#pmsg').textContent='';openModal($('#proj'))};
 $('#prmx').onclick=()=>closeModal($('#proj'));$('#proj').addEventListener('click',e=>{if(e.target.id==='proj')closeModal($('#proj'))});
 $('#pnew').onclick=()=>{const p=newProj(DB.fmt);closeModal($('#proj'));say(`Started “${p.name}” ✓ Your other ${fmtPl(DB.fmt)} are under My projects.`)};
-$('#plist').addEventListener('click',e=>{const o=e.target.closest('[data-pj]'),x=e.target.closest('[data-pjdel]');
+// Renames project id of format f. An empty name gets the default ("Card 3"), a name another project has gets " (2)". Returns the name.
+function renProj(f,id,name){const p=projs(f).find(q=>q.id===id);if(!p)return null;const v=String(name||'').replace(/\s+/g,' ').trim().slice(0,60);
+  p.name='';p.name=v?pjName(f,v):pjName(f);save();return p.name}
+// Tapping a name swaps it for a text field: Enter or leaving the field saves, Esc keeps the old name
+function editName(b){const id=b.dataset.pjren,p=projs(DB.fmt).find(q=>q.id===id);if(!p)return;
+  const inp=document.createElement('input');inp.className='pjin';inp.value=p.name;inp.maxLength=60;inp.setAttribute('aria-label','Project name');inp.setAttribute('enterkeyhint','done');
+  b.replaceWith(inp);inp.focus();inp.select();let done=false;
+  const end=keep=>{if(done)return;done=true;const old=p.name,now=keep?old:renProj(DB.fmt,id,inp.value);paintProj();
+    const nb=$(`#plist [data-pjren="${id}"]`);if(nb)nb.focus();if(now!==old)pmsg(`Renamed “${old}” to “${now}”.`)};
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();end(false)}else if(e.key==='Escape'){e.preventDefault();end(true)}});
+  inp.addEventListener('blur',()=>end(false))}
+$('#plist').addEventListener('click',e=>{const o=e.target.closest('[data-pj]'),x=e.target.closest('[data-pjdel]'),r=e.target.closest('[data-pjren]');
+  if(r){editName(r);return}
   if(o){openProj(DB.fmt,o.dataset.pj);closeModal($('#proj'));say(`Opened “${P().name}”.`);return}
   if(!x)return;
   if(!x.dataset.armed){x.dataset.armed='1';x.textContent='Delete? Tap again';setTimeout(()=>{if(x.isConnected){delete x.dataset.armed;x.textContent='Delete'}},2500);return}
