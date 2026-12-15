@@ -70,6 +70,9 @@ test('the export dialog: focus moves in, Tab stays in, Esc closes and gives focu
 test('the My projects dialog: named buttons, no axe issues, Esc gives focus back', async ({ page }) => {
   await openStudio(page);
   await page.evaluate(() => newProj(DB.fmt)); // two projects, so each also gets a Delete button
+  // on phones My projects is in the ⋯ menu, and focus comes back to the ⋯ button
+  const more = page.locator('#more'), phone = await more.isVisible();
+  if (phone) await more.click();
   const open = page.locator('#projects');
   await open.focus();
   await page.keyboard.press('Enter');
@@ -79,7 +82,7 @@ test('the My projects dialog: named buttons, no axe issues, Esc gives focus back
   expect(summary(await axe(page).include('#proj').analyze())).toEqual([]);
   await page.keyboard.press('Escape');
   await expect(page.locator('#proj [role=dialog]')).toBeHidden();
-  await expect(open).toBeFocused();
+  await expect(phone ? more : open).toBeFocused();
 });
 
 test('tool tabs work with the arrow keys', async ({ page }, testInfo) => {
