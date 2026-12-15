@@ -1,7 +1,7 @@
 {
-  "name": "scraply",
+  "name": "gluemi",
   "private": true,
-  "description": "Scraply – a digital scrapbook studio. Static site; this file only exists for the tests.",
+  "description": "Gluemi – a digital scrapbook studio. Static site; this file only exists for the tests.",
   "license": "UNLICENSED",
   "type": "module",
   "engines": { "node": ">=20" },

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://tildeholmqvist.github.io/scraply/sitemap.xml
+Sitemap: https://tildeholmqvist.github.io/gluemi/sitemap.xml

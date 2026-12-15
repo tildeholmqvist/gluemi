@@ -1,16 +1,16 @@
-/* Scraply service worker: makes the studio installable and lets it open offline. No libraries.
+/* Gluemi service worker: makes the studio installable and lets it open offline. No libraries.
 
    BUMP CACHE_VERSION ON EVERY DEPLOY that changes a file in SHELL (index.html, app.js, style.css, fonts, icons…).
    The app shell is served from the cache first, so a new version only reaches people when this file changes:
    the browser sees a different sw.js, installs it next to the old one, and the page offers "New version available – Refresh".
    CI checks this on pull requests. */
-const CACHE_VERSION = 'v2';
-const SHELL = 'scraply-shell-' + CACHE_VERSION;
+const CACHE_VERSION = 'v3';
+const SHELL = 'gluemi-shell-' + CACHE_VERSION;
 // Libraries, Google Fonts and the AI cut-out models, kept across versions: their URLs are pinned, so they never go stale,
 // and the cut-out model is big enough that nobody should download it twice.
-const CDN = 'scraply-cdn-v1';
+const CDN = 'gluemi-cdn-v1';
 
-// Paths are relative to this file, so the same list works on GitHub Pages (/scraply/) and on the local test server (/).
+// Paths are relative to this file, so the same list works on GitHub Pages (/gluemi/) and on the local test server (/).
 // tests/pwa.spec.js checks that every file here exists and that every font in assets/fonts is listed.
 const FILES = [
   'index.html', 'privacy.html', '404.html', 'app.js', 'style.css', 'manifest.webmanifest',
@@ -38,7 +38,13 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
-    for (const k of await caches.keys()) if (k.startsWith('scraply-') && k !== SHELL && k !== CDN) await caches.delete(k);
+    // Gluemi was called Scraply: keep the CDN files it already downloaded (the cut-out model is big), then drop its caches
+    if (await caches.has('scraply-cdn-v1')) {
+      const from = await caches.open('scraply-cdn-v1'), to = await caches.open(CDN);
+      for (const req of await from.keys()) if (!(await to.match(req))) await to.put(req, await from.match(req));
+    }
+    for (const k of await caches.keys())
+      if ((k.startsWith('gluemi-') && k !== SHELL && k !== CDN) || k.startsWith('scraply-')) await caches.delete(k);
     await self.clients.claim();
   })());
 });
@@ -99,5 +105,5 @@ function offline(req) {
 
 // Only readable, successful responses are kept. Opaque ones (no CORS) would cost megabytes of quota each.
 function keep(cache, req, res) {
-  if (res.ok && res.type !== 'opaque') cache.put(req, res.clone()).catch(err => console.warn('Scraply: could not cache', req.url, err));
+  if (res.ok && res.type !== 'opaque') cache.put(req, res.clone()).catch(err => console.warn('Gluemi: could not cache', req.url, err));
 }

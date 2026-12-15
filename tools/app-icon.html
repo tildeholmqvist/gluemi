@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Scraply app icon</title>
-<!-- The source of the app icons in assets/ (icon-192.png, icon-512.png, icon-maskable-512.png, apple-touch-icon.png).
+<title>Gluemi app icon</title>
+<!-- The source of the app icons in assets/ (icon-192.png, icon-512.png, icon-maskable-512.png, apple-touch-icon.png at ?size=180).
      Open it with ?size=512 (and &mask=1 for the maskable one), at a window of that size, and screenshot the square.
-     The design is the favicon: a die-cut card with a yellow S on blue, tilted, on blush paper.
+     The design is the favicon: a die-cut card with a yellow G (Abril Fatface) on blue, tilted, on blush paper.
      The maskable icon keeps the card inside the middle 80 %, the part every launcher shape shows. -->
 <style>
 html,body{margin:0;background:transparent}
@@ -17,6 +17,6 @@ const q=new URLSearchParams(location.search),s=+q.get('size')||512,mask=q.has('m
 // the card takes 80 % of a plain icon; on a maskable one it stays inside the 80 % safe circle even at its corners
 const k=mask?.62:.94,w=s*k,o=(s-w)/2;
 const ic=document.getElementById('ic');ic.style.cssText=`width:${s}px;height:${s}px;--s:${s}px`;
-ic.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="${w}" height="${w}" style="left:${o}px;top:${o}px"><g transform="rotate(-5 32 32)"><rect x="5" y="5" width="54" height="54" rx="6" fill="#fff" stroke="#0f0d0e" stroke-opacity=".18" stroke-width="1.2"/><rect x="9" y="9" width="46" height="46" rx="3" fill="#1d3fd8"/><path fill="#ffe600" d="M32.4 51.5Q30.1 51.5 28.3 50.7Q26.5 49.9 25 48.7L18.7 51.3H18.4V38.3H18.8Q19.8 40.4 21 42.7Q22.2 44.9 23.8 46.8Q25.4 48.8 27.5 49.9Q29.5 51.1 32.3 51.1Q34.4 51.1 35.8 50.2Q37.3 49.3 38 47.8Q38.7 46.3 38.7 44.6Q38.7 42.8 37.7 41.6Q36.6 40.4 34.8 39.5Q33.1 38.7 30.9 37.9Q28.8 37.1 26.7 36Q24.6 35 22.8 33.5Q21 32 20 29.7Q18.9 27.4 18.9 24Q18.9 20.6 20.6 18.3Q22.2 15.9 24.9 14.7Q27.5 13.5 30.5 13.5Q32.5 13.5 34.2 14.1Q35.9 14.8 37.3 15.9L43.3 13.5H43.6V25.5H43.2Q41.8 22.2 40 19.5Q38.2 16.9 35.9 15.4Q33.6 13.9 30.6 13.9Q28.2 13.9 27 15.4Q25.8 17 25.8 19.1Q25.8 20.8 26.8 21.9Q27.9 23 29.7 23.9Q31.4 24.8 33.6 25.7Q35.7 26.6 37.8 27.7Q39.9 28.8 41.7 30.3Q43.4 31.9 44.5 34.1Q45.6 36.3 45.6 39.5Q45.6 43.2 43.7 45.9Q41.9 48.6 38.9 50Q35.8 51.5 32.4 51.5Z"/></g></svg>`;
+ic.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="${w}" height="${w}" style="left:${o}px;top:${o}px"><g transform="rotate(-5 32 32)"><rect x="5" y="5" width="54" height="54" rx="6" fill="#fff" stroke="#0f0d0e" stroke-opacity=".18" stroke-width="1.2"/><rect x="9" y="9" width="46" height="46" rx="3" fill="#1d3fd8"/><path fill="#ffe600" d="M33.2 49.4L33.2 49.4Q35.6 49.4 36.3 48.5Q37.0 47.6 37.0 45.5L37.0 45.5L37.0 35.8L33.8 35.8L33.8 34.8L48.1 34.8L48.1 35.8L46.1 35.8L46.1 49.8L45.4 49.8Q44.5 48.6 42.9 48.6L42.9 48.6Q42.2 48.6 38.7 49.5Q35.3 50.4 32.9 50.4L32.9 50.4Q24.8 50.4 20.4 46.0Q15.9 41.6 15.9 32.9Q15.9 24.2 20.6 19.4Q25.2 14.6 33.0 14.6L33.0 14.6Q36.0 14.6 39.1 15.4Q42.1 16.2 42.6 16.2Q43.1 16.2 43.4 16.0Q43.6 15.7 43.9 15.2L43.9 15.2L44.5 15.2L44.9 25.9L44.0 25.9Q41.5 21.1 39.1 18.4Q36.6 15.6 33.6 15.6L33.6 15.6Q26.0 15.6 26.0 30.4L26.0 30.4L26.0 34.4Q26.0 41.8 27.9 45.6Q29.7 49.4 33.2 49.4Z"/></g></svg>`;
 </script>
 </body></html>

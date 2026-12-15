@@ -8,7 +8,7 @@ test.use({ serviceWorkers: 'allow' });
 const root = new URL('..', import.meta.url);
 const sw = readFileSync(new URL('sw.js', root), 'utf8');
 
-/** Opens Scraply and waits until the service worker has installed, cached the app and taken control of the page. */
+/** Opens Gluemi and waits until the service worker has installed, cached the app and taken control of the page. */
 async function install(page) {
   await page.goto('./', { waitUntil: 'load' });
   await page.mouse.wheel(0, 200);   // the first scroll runs soon(), which registers the worker
@@ -21,7 +21,7 @@ test('the manifest is valid and every page links it', async ({ page, request }) 
   expect(res.status()).toBe(200);
   expect(res.headers()['content-type']).toContain('manifest+json');
   const m = await res.json();
-  expect(m).toMatchObject({ name: 'Scraply', short_name: 'Scraply', display: 'standalone', start_url: './', scope: './' });
+  expect(m).toMatchObject({ name: 'Gluemi', short_name: 'Gluemi', display: 'standalone', start_url: './', scope: './' });
   expect(m.description.length).toBeGreaterThan(20);
   for (const k of ['theme_color', 'background_color']) expect(m[k]).toMatch(/^#[0-9a-f]{6}$/i);
   // installable in Chrome: a 192 and a 512 icon, plus a maskable one, all real PNGs of the stated size
@@ -72,12 +72,12 @@ test('the service worker registers after load, caches the app and serves it', as
   expect(await page.evaluate(() => navigator.serviceWorker.getRegistrations().then(r => r.length))).toBe(0);
   await install(page);
   const v = sw.match(/const CACHE_VERSION = '([^']+)'/)[1];
-  const cached = await page.evaluate(async v => { const c = await caches.open('scraply-shell-' + v); return (await c.keys()).map(r => new URL(r.url).pathname); }, v);
+  const cached = await page.evaluate(async v => { const c = await caches.open('gluemi-shell-' + v); return (await c.keys()).map(r => new URL(r.url).pathname); }, v);
   for (const f of ['/index.html', '/app.js', '/style.css', '/404.html', '/assets/icon-512.png', '/assets/fonts/instrumentsans-normal-latin.woff2']) expect(cached).toContain(f);
   expect(errors).toEqual([]);
 });
 
-test('after the first visit Scraply opens offline, studio and all', async ({ page, context }) => {
+test('after the first visit Gluemi opens offline, studio and all', async ({ page, context }) => {
   const errors = watchErrors(page);
   await install(page);
   await context.setOffline(true);

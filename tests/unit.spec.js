@@ -1,8 +1,8 @@
 // Unit tests for pure functions in app.js. app.js is a plain script (no modules), so its top-level
-// functions are globals of the page: each test loads Scraply once and calls them with page.evaluate.
+// functions are globals of the page: each test loads Gluemi once and calls them with page.evaluate.
 import { test, expect } from '@playwright/test';
 
-// One page for the whole file: loading Scraply is the slow part, and these tests only read from it.
+// One page for the whole file: loading Gluemi is the slow part, and these tests only read from it.
 test.describe.configure({ mode: 'serial' });
 let page;
 test.beforeAll(async ({ browser }) => {

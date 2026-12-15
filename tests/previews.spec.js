@@ -114,7 +114,7 @@ test.describe('touch', () => {
       expect(box.width).toBeGreaterThanOrEqual(44);
       expect(box.height).toBeGreaterThanOrEqual(44);
     }
-    // A swipe is the browser's own scroll-snap; what Scraply does is follow the track's scroll. So scroll the track one
+    // A swipe is the browser's own scroll-snap; what Gluemi does is follow the track's scroll. So scroll the track one
     // slide, the way a swipe ends. (CDP's synthetic touch gesture doesn't move the scroller in headless Chromium on Linux.)
     await c.locator('.track').evaluate(t => t.scrollBy({ left: t.clientWidth, behavior: 'instant' }));
     await expect(cap(page, 'card')).toHaveText(/ · 2\/8$/);

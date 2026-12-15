@@ -1,4 +1,4 @@
-// Shared helpers for the Scraply tests.
+// Shared helpers for the Gluemi tests.
 import { expect } from '@playwright/test';
 
 /** Collects console errors and uncaught exceptions on a page. Call before page.goto. */
@@ -14,7 +14,7 @@ export function watchErrors(page) {
   return errors;
 }
 
-/** Opens Scraply, scrolls to the studio (it is only built when it comes near) and waits for its first template. */
+/** Opens Gluemi, scrolls to the studio (it is only built when it comes near) and waits for its first template. */
 export async function openStudio(page) {
   await page.goto('./', { waitUntil: 'domcontentloaded' });
   await page.locator('#studio').scrollIntoViewIfNeeded();
