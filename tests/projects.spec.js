@@ -12,7 +12,8 @@ const addPhoto = page => page.evaluate(() => {
 });
 /** A project as plain data, without the id and name that only this browser gives it. */
 const bare = (page, sel) => page.evaluate(sel => { const p = eval(sel); const { id, name, ...q } = p; return JSON.parse(JSON.stringify(q)); }, sel);
-const openProjects = async page => { await page.locator('#projects').click(); await expect(page.locator('#proj [role=dialog]')).toBeVisible(); };
+// on phones My projects sits in the ⋯ menu
+const openProjects = async page => { if (await page.locator('#more').isVisible()) await page.locator('#more').click(); await page.locator('#projects').click(); await expect(page.locator('#proj [role=dialog]')).toBeVisible(); };
 
 test('Save project file → Open project file gives back an identical page, photo included, as a new project', async ({ page }) => {
   const errors = watchErrors(page);

@@ -1045,7 +1045,7 @@ let scale=1;
 const aside=$('aside'),narrow=matchMedia('(max-width:700px)');
 function fit(){const d=sdef(),mob=narrow.matches,ww=wrap.clientWidth,pad=DB.fmt==='book'?16:0,mh=mob?Math.max(200,wrap.clientHeight):Math.max(360,innerHeight*.8);scale=Math.min(ww/(d.w+2*pad),mh/(d.h+2*pad));
   stage.style.width=d.w+'px';stage.style.height=d.h+'px';stage.style.transform=`scale(${scale})`;stage.style.setProperty('--sc',scale);stage.style.left=Math.max(0,(ww-d.w*scale)/2)+'px';
-  if(mob){stage.style.top=Math.max(pad*scale,(mh-d.h*scale)/2)+'px';wrap.style.height=''}else{stage.style.top=pad*scale+'px';wrap.style.height=(d.h+2*pad)*scale+'px'}
+  if(mob){stage.style.top=Math.max(pad*scale,4)+'px';/* right below the tabs: centring left a big empty band above wide pages */wrap.style.height=''}else{stage.style.top=pad*scale+'px';wrap.style.height=(d.h+2*pad)*scale+'px'}
   placeFtb()}
 const wro=new ResizeObserver(fit);wro.observe(wrap);
 const tf=it=>`translate(${it.x}px,${it.y}px) translate(-50%,-50%) rotate(${it.r}deg) scale(${it.s})`;
@@ -1417,7 +1417,7 @@ function lib(src){return libs[src]||(libs[src]=new Promise((ok,no)=>{const sc=do
    A dialog takes focus when it opens, keeps Tab inside, closes on Esc or a click outside, and hands focus back to whatever opened it. */
 let modalBack=null;
 function openModal(m){if(!m.hidden)return;modalBack=document.activeElement;m.hidden=false;requestAnimationFrame(()=>m.querySelector('.mx').focus())}
-function closeModal(m){if(m.hidden)return;m.hidden=true;if(modalBack&&document.contains(modalBack))modalBack.focus();modalBack=null}
+function closeModal(m){if(m.hidden)return;m.hidden=true;if(modalBack&&document.contains(modalBack)){if(!modalBack.getClientRects().length&&modalBack.closest('#moremenu'))modalBack=$('#more');modalBack.focus()}modalBack=null}
 document.addEventListener('keydown',e=>{const m=$('.modal:not([hidden])');if(!m)return;
   if(e.key==='Escape'){if(e.target.matches&&e.target.matches('.pjin'))return;/* the name field's own Esc cancels the rename */e.preventDefault();e.stopImmediatePropagation();closeModal(m)}
   else if(e.key==='Tab'){const f=[...m.querySelectorAll('button,a[href],input,textarea,select')].filter(x=>!x.disabled&&x.getClientRects().length);if(!f.length)return;
@@ -1714,8 +1714,24 @@ document.addEventListener('pointerdown',e=>{if(tedIt&&!e.target.closest('#ted')&
 function undo(){const h=hist.pop();if(!h)return;const o=JSON.parse(h);DB.fmt=o.f;DB.data[o.f]=o.p;if(sel&&!get(sel))sel=null;render()}
 $('#undo').onclick=undo;
 let armed=null;
-$('#clear').onclick=()=>{const b=$('#clear');if(!armed){b.textContent='Sure? Click again';armed=setTimeout(()=>{armed=null;b.textContent='Clear page'},2500);return}
+$('#clear').onclick=()=>{const b=$('#clear');if(!armed){b.textContent=matchMedia('(pointer:coarse)').matches?'Sure? Tap again':'Sure? Click again';armed=setTimeout(()=>{armed=null;b.textContent='Clear page'},2500);return}
   clearTimeout(armed);armed=null;b.textContent='Clear page';commit();surf().items=[];sel=null;render()};
+
+/* Phones: Undo, Export and a ⋯ menu (a disclosure: button + list) with My projects, Share link and Clear page, which goes last and asks
+   twice. On wider screens the menu is display:contents, so the same buttons sit in the toolbar as always, Clear page first; placeTools
+   moves Clear page so the order you Tab through always matches what you see. */
+const morew=$('#morew'),moreb=$('#more'),morem=$('#moremenu');
+const moreOpen=()=>morew.classList.contains('open');
+function openMore(){morew.classList.add('open');moreb.setAttribute('aria-expanded','true');morem.querySelector('button').focus()}
+function closeMore(back){if(!moreOpen())return;morew.classList.remove('open');moreb.setAttribute('aria-expanded','false');if(back)moreb.focus()}
+function placeTools(){const c=$('#clear');if(narrow.matches)morem.append(c);else{morem.prepend(c);closeMore()}}
+moreb.onclick=()=>moreOpen()?closeMore():openMore();
+// a choice closes the menu, except the first tap on Clear page, which only asks
+morem.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&narrow.matches&&!(b.id==='clear'&&armed))closeMore()});
+document.addEventListener('pointerdown',e=>{if(!morew.contains(e.target))closeMore()});
+morew.addEventListener('keydown',e=>{if(e.key==='Escape'&&moreOpen()){e.stopPropagation();closeMore(true)}});
+morew.addEventListener('focusout',e=>{if(e.relatedTarget&&!morew.contains(e.relatedTarget))closeMore()});
+narrow.addEventListener('change',placeTools);placeTools();
 
 window.addEventListener('keydown',e=>{if(e.target.matches('textarea,input'))return;
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}
