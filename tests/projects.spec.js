@@ -182,3 +182,58 @@ test('the dialog names things plainly: My projects, Your projects + the format, 
   await expect(page.locator('#sellab')).toHaveText('Started “Story 2” ✓ Your other stories are under My projects.');
   expect(await page.evaluate(() => Object.keys(FMT).map(fmtPl))).toEqual(['books', 'cards', 'postcards', 'stories']);
 });
+
+test('rename: tap the name, Enter saves, and the file and its copy keep the name', async ({ page }) => {
+  const errors = watchErrors(page);
+  await openStudio(page);
+  await page.evaluate(() => setFmt('card'));
+  await openProjects(page);
+  await page.locator('#plist .pjn').first().click();
+  const field = page.locator('#plist .pjin');
+  await expect(field).toBeFocused();
+  await expect(field).toHaveValue('Card 1');
+  await field.fill('  Summer   in Rome ');
+  await field.press('Enter');
+  const name = page.locator('#plist .pjn').first();
+  await expect(name).toHaveText('Summer in Rome');
+  await expect(name).toBeFocused();
+  await expect(page.locator('#pmsg')).toHaveText('Renamed “Card 1” to “Summer in Rome”.');
+  await expect(page.locator('#plist .pjo').first()).toHaveAccessibleName('“Summer in Rome” is open');
+  expect(await page.evaluate(() => P().name)).toBe('Summer in Rome');
+
+  // the file is named after it and carries the name; opening it gives a copy with the name (2)
+  const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#fsave').click()]);
+  expect(download.suggestedFilename()).toBe('summer-in-rome.gluemi');
+  expect(JSON.parse(readFileSync(await download.path(), 'utf8')).projects[0].name).toBe('Summer in Rome');
+  await page.locator('#fopen').setInputFiles(await download.path());
+  expect(await page.evaluate(() => projs('card').map(p => p.name))).toEqual(['Summer in Rome (2)', 'Summer in Rome']);
+  // and a reload keeps it
+  await page.reload();
+  expect(await page.evaluate(() => projs('card').map(p => p.name).sort())).toEqual(['Summer in Rome', 'Summer in Rome (2)']);
+  expect(errors).toEqual([]);
+});
+
+test('rename: an empty name falls back to the default, Esc keeps the old one, leaving the field saves', async ({ page }) => {
+  await openStudio(page);
+  await page.evaluate(() => { setFmt('story'); newProj('story'); renProj('story', P().id, 'Weekend'); });
+  await openProjects(page);
+  const first = page.locator('#plist .pj').first();
+  // Esc cancels the rename and leaves the dialog open
+  await first.locator('.pjn').click();
+  await first.locator('.pjin').fill('Something else');
+  await first.locator('.pjin').press('Escape');
+  await expect(first.locator('.pjn')).toHaveText('Weekend');
+  await expect(page.locator('#proj [role=dialog]')).toBeVisible();
+  // empty + leaving the field (blur) → the default name, which skips the names already taken
+  await first.locator('.pjn').click();
+  await first.locator('.pjin').fill('   ');
+  await page.locator('#projh').click();
+  await expect(first.locator('.pjn')).toHaveText('Story 2');
+  // a name another project has gets (2)
+  await first.locator('.pjn').click();
+  await first.locator('.pjin').fill('Story 1');
+  await first.locator('.pjin').press('Enter');
+  await expect(first.locator('.pjn')).toHaveText('Story 1 (2)');
+  // a project can get its own name back unchanged, and names are capped
+  expect(await page.evaluate(() => [renProj('story', P().id, 'Story 1 (2)'), renProj('story', P().id, 'x'.repeat(80)).length])).toEqual(['Story 1 (2)', 60]);
+});
