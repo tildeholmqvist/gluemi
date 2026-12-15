@@ -17,8 +17,8 @@ test('the Templates panel shows a real mini of each template, drawn as it scroll
   await expect(page.locator('#tpls .tv').first().locator('.mini')).toHaveCount(1);
   const fit = await page.evaluate(() => { const v = document.querySelector('#tpls .tv'), m = v.firstElementChild; return Math.abs(m.getBoundingClientRect().width - v.clientWidth) });
   expect(fit).toBeLessThan(2);
-  // scrolling to the last tile draws the rest
-  await tiles.last().scrollIntoViewIfNeeded();
+  // scrolling down through the tiles draws the rest (one at a time, like a person scrolls: a jump straight to the end skips the middle)
+  for (let i = 0; i < n; i++) await tiles.nth(i).scrollIntoViewIfNeeded();
   await expect(page.locator('#tpls .tv[data-lazy]')).toHaveCount(0);
   await expect(page.locator('#tpls .tv .mini')).toHaveCount(n);
   // the template the page started from is marked, and only that one
@@ -68,3 +68,41 @@ test('no template text straddles a paper edge', async ({ page, isMobile }) => {
   });
   expect(bad).toEqual([]);
 });
+
+// "Year in review" (story): a cut-out year, 12 month polaroids labelled JAN–DEC, and three prompt cards to fill in.
+const yearInReview = page => page.evaluate(() => {
+  const ti = TPL.story.findIndex(t => t.n === 'Year in review');
+  openTpl('story', ti);
+  const items = surf().items, photos = items.filter(i => i.t === 'photo'), texts = items.filter(i => i.t === 'text');
+  const months = texts.filter(i => /^[A-Z]{3}$/.test(i.txt));
+  // each month label sits on the bottom strip of the polaroid above it (same column, a little below its centre)
+  const onItsPhoto = months.every((m, k) => { const p = photos[k]; return Math.abs(m.x - p.x) < 20 && m.y - p.y > 60 && m.y - p.y < 120; });
+  return { ti, year: texts.find(i => i.st === 'rx').txt, months: months.map(m => m.txt), onItsPhoto, photos: photos.length,
+    cards: items.filter(i => i.t === 'sticker' && /^memo_/.test(i.k)).map(i => i.tx), book: TPL.book.find(t => t.n === 'Year in review').sf.spread.i.find(a => a[1] === 'bub')[2] };
+});
+
+test('Year in review: 12 month photos labelled JAN–DEC, a cut-out year and three cards to fill in', async ({ page }) => {
+  const errors = watchErrors(page);
+  await openStudio(page);
+  const y = await yearInReview(page);
+  expect(y.ti).toBeGreaterThanOrEqual(0);
+  expect(y.photos).toBe(12);
+  expect(y.months).toEqual(['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC']);
+  expect(y.onItsPhoto).toBe(true);
+  expect(y.cards).toEqual([['best trip', ''], ['new favourite', ''], ['word of the year', '']]);
+  expect(y.year).toMatch(/^\d{4}$/);
+  // its slide in the front page's story carousel carries its name
+  await expect(page.locator(`.fm[data-fmt=story] .slide[data-ti="${y.ti}"]`)).toHaveAttribute('aria-label', /^Year in review, /);
+  expect(errors).toEqual([]);
+});
+
+for (const [date, year, why] of [['2027-01-15T12:00:00', '2026', 'January recaps the year that just ended'], ['2027-02-28T12:00:00', '2026', 'so does February'], ['2027-06-15T12:00:00', '2027', 'from March on it is this year']]) {
+  test(`Year in review shows ${year} on ${date.slice(0, 10)}: ${why}`, async ({ page, isMobile }) => {
+    test.skip(isMobile, 'the date logic is the same on every viewport');
+    await page.clock.setFixedTime(new Date(date));
+    await openStudio(page);
+    const y = await yearInReview(page);
+    expect(y.year).toBe(year);
+    expect(y.book).toBe(year); // the book's Year in review follows the same rule
+  });
+}

@@ -12,7 +12,7 @@ A digital scrapbook studio. Pick a format, start from a template and make it you
 
 ## Features
 - **Four formats:** book (with as many spreads as you like), folded card (front + inside), postcard (front + back) and 9:16 story
-- **Templates:** 29 starting points, from birthday invites and foil-balloon stories to love letters, summer trips and save the date
+- **Templates:** 30 starting points, from birthday invites and foil-balloon stories to love letters, summer trips, save the date and a year in review
 - **Photos:** 20 shapes and frames (starburst, blob, arch, polaroid, film strip, digital camera, music player, gold locket and more) and 9 effects (duotone, halftone, riso grain, B&W)
 - **AI cut-out:** remove the background from a photo in the browser, so it gets a die-cut edge
 - **Stickers:** about 350 hand-drawn SVG stickers in 14 collections, many with editable text, plus about 260 emoji and your own PNG uploads
