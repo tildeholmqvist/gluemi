@@ -26,4 +26,4 @@ createServer(async (req, res) => {
   } catch {
     res.writeHead(404, { 'content-type': types['.html'] }).end(await readFile(join(root, '404.html')));
   }
-}).listen(port, '127.0.0.1', () => console.log(`Scraply on http://127.0.0.1:${port}/`));
+}).listen(port, '127.0.0.1', () => console.log(`Gluemi on http://127.0.0.1:${port}/`));

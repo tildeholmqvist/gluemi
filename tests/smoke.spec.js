@@ -9,7 +9,7 @@ test('the page loads without console errors', async ({ page }) => {
   const errors = watchErrors(page);
   await openStudio(page);
   await page.waitForLoadState('networkidle');
-  await expect(page).toHaveTitle(/Scraply/);
+  await expect(page).toHaveTitle(/Gluemi/);
   await expect(page.locator('#fload')).toBeHidden(); // typefaces loaded
   expect(errors).toEqual([]);
 });
@@ -75,7 +75,7 @@ test('export gives a PNG and a PDF file', async ({ page }) => {
   await expect(page.locator('#expimg')).toHaveAttribute('src', /^data:image\/png;base64,/, { timeout: 45_000 });
 
   const [png] = await Promise.all([page.waitForEvent('download'), page.locator('#dlpng').click()]);
-  expect(png.suggestedFilename()).toMatch(/^scraply-book-.+\.png$/);
+  expect(png.suggestedFilename()).toMatch(/^gluemi-book-.+\.png$/);
   expect((await stat(await png.path())).size).toBeGreaterThan(20_000);
 
   const [pdf] = await Promise.all([page.waitForEvent('download'), page.locator('#dlpdf').click()]);
@@ -116,7 +116,7 @@ test('meta tags, icons, sitemap and robots are in place', async ({ page, request
   await page.goto('./');
   const meta = n => page.locator(`meta[property="${n}"], meta[name="${n}"]`).first().getAttribute('content');
   expect(await meta('description')).toBeTruthy();
-  expect(await meta('og:image')).toBe('https://tildeholmqvist.github.io/scraply/assets/og-image.png');
+  expect(await meta('og:image')).toBe('https://tildeholmqvist.github.io/gluemi/assets/og-image.png');
   expect(await meta('twitter:card')).toBe('summary_large_image');
   expect(await meta('theme-color')).toBeTruthy();
   const ld = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());

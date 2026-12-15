@@ -1,6 +1,6 @@
 /* VOICE: editorial, confident, a little nonchalant — a fashion magazine for women who still print their photos
    IDEA: the homepage is a magazine cover; the editor is the dark studio behind it
-   PICTURE: SCRAPLY masthead in Bodoni with die-cut stickers and polaroids glued over it, cover lines in the margins
+   PICTURE: GLUEMI masthead in Bodoni with die-cut stickers and polaroids glued over it, cover lines in the margins
    COLOUR and TYPE: white, ink black, cherry #B0102A, blush #F6D9DF, chrome; Bodoni Moda masthead, Instrument Serif and Sans
    LAYOUT: cover → formats → dark studio with canvas and tool panel */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f0d0e);--ink:light-dark(#0f0d0e,#f4eff0);--muted:light-dark(#6d6568,#a89da0);--line:light-dark(#0f0d0e1f,#f4eff01f);--acc:#B0102A;--blush:#F6D9DF;--soft:light-dark(#f6f3f3,#1d1a1c);--card:light-dark(#fff,#1a1719)}

@@ -28,17 +28,17 @@ body{margin:0}
   <div class="paper" id="paper"></div>
   <div class="pola"><div class="ph"></div><b>summer</b></div>
   <div class="tape" style="right:190px;top:62px;transform:rotate(-8deg)"></div>
-  <div class="stamp"><div>s</div><small>1,00</small></div>
+  <div class="stamp"><div>g</div><small>1,00</small></div>
   <div class="word" id="word"></div>
   <p class="tag" style="margin:0">your life, <em>edited.</em></p>
   <p class="sub" style="margin:0">Scrapbook books, cards, postcards and stories made from your own photos.</p>
-  <div class="url">tildeholmqvist.github.io/scraply</div>
+  <div class="url">tildeholmqvist.github.io/gluemi</div>
   <svg class="heart" viewBox="0 0 64 58"><path d="M32 56C10 40 2 30 2 18A15 15 0 0 1 32 10a15 15 0 0 1 30 8c0 12-8 22-30 38Z" fill="#B0102A" stroke="#fff" stroke-width="4"/></svg>
 </div>
 <script>
 // cut-out letters in the hero's colour pairs, each with a jagged scissor-cut edge
-const L=[['S',"'Bodoni Moda'",'normal',400,'#1d3fd8','#ffe600',-4,6],['c',"'Instrument Serif'",'italic',400,'#ffe600','#0f0d0e',3,0],['R','Anton','normal',400,'#ff3d8b','#fff',-2,-10],
- ['A',"'Archivo Black'",'normal',400,'#c6f432','#0f0d0e',5,4],['p',"'Courier Prime'",'normal',700,'#ff6a13','#fff',-5,10],['L',"'Playfair Display'",'italic',800,'#fff','#1d3fd8',2,-2],['y',"'Bodoni Moda'",'italic',400,'#c9b6ff','#B0102A',6,-6]];
+const L=[['G',"'Bodoni Moda'",'normal',400,'#1d3fd8','#ffe600',-4,6],['l',"'Instrument Serif'",'italic',400,'#ffe600','#0f0d0e',3,0],['U','Anton','normal',400,'#ff3d8b','#fff',-2,-10],
+ ['E',"'Archivo Black'",'normal',400,'#c6f432','#0f0d0e',5,4],['m',"'Courier Prime'",'normal',700,'#ff6a13','#fff',-5,10],['I',"'Playfair Display'",'italic',800,'#fff','#1d3fd8',2,-2]];
 let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;
 const cut=()=>{const p=[];for(let i=0;i<=8;i++)p.push(`${i*12.5}% ${(r()*4).toFixed(1)}%`);for(let i=0;i<=8;i++)p.push(`${100-r()*4}% ${i*12.5}%`);for(let i=8;i>=0;i--)p.push(`${i*12.5}% ${100-r()*4}%`);for(let i=8;i>=0;i--)p.push(`${(r()*4).toFixed(1)}% ${i*12.5}%`);return `polygon(${p.join(',')})`};
 document.getElementById('word').innerHTML=L.map(([c,f,st,w,bg,fg,rot,y])=>`<span class="L" style="font-family:${f};font-style:${st};font-weight:${w};background:${bg};color:${fg};transform:rotate(${rot}deg) translateY(${y}px);clip-path:${cut()};${bg==='#fff'?'outline:1px solid #0f0d0e14;':''}">${c}</span>`).join('');

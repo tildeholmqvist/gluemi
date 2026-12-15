@@ -1,6 +1,17 @@
-// Scraply – your life, edited
+// Gluemi – your life, edited
 "use strict";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+/* Gluemi used to be called Scraply. Its saved data under the old scraply-* keys (emoji, recent colours, the iOS tip) moves
+   to gluemi-* once, before anything reads it: copied when the new key doesn't exist yet, and the old key is removed only
+   once its data is safe under the new name. (The pages themselves are under KEY, which never had the old name.) */
+function migrateKeys(ls){const OLD='scraply-',NEW='gluemi-';let moved=0;
+  try{const old=[];for(let i=0;i<ls.length;i++){const k=ls.key(i);if(k&&k.startsWith(OLD))old.push(k)}
+    for(const k of old){const n=NEW+k.slice(OLD.length);
+      try{if(ls.getItem(n)===null){ls.setItem(n,ls.getItem(k));moved++}ls.removeItem(k)}
+      catch(e){console.warn('Gluemi: kept '+k+' under its old name for now',e)}}}
+  catch(e){console.warn('Gluemi: could not check for data saved under the old name',e)}
+  return moved}
+try{migrateKeys(localStorage)}catch(e){console.warn('Gluemi: storage is not available',e)}
 /* Status messages. say(msg) writes the line under the page; on phones (where that line is hidden) it also shows a toast.
    kind 'error' always shows the toast; 'busy' keeps it up until the next message. */
 let toastT=null;
@@ -635,7 +646,7 @@ const EMO=[
 ].map(([g,s])=>[g,s.split('|').map(x=>{const i=x.indexOf(' ');return [x.slice(0,i),x.slice(i+1)]})]);
 // Twemoji file name: code points in hex joined by '-', without the variation selector FE0F (kept only in ZWJ sequences)
 const emoCode=ch=>{const c=[...ch].map(x=>x.codePointAt(0).toString(16));return (c.includes('200d')?c:c.filter(x=>x!=='fe0f')).join('-')};
-const EKEY='scraply-emoji';let ECACHE={};try{ECACHE=JSON.parse(localStorage.getItem(EKEY)||'{}')}catch(e){}
+const EKEY='gluemi-emoji';let ECACHE={};try{ECACHE=JSON.parse(localStorage.getItem(EKEY)||'{}')}catch(e){}
 const regEmo=(code,svg,name)=>STK['emo_'+code]={cat:'emoji',tags:name||'emoji',w:120,fn:null,txt:[],room:[],svg,emo:1};
 for(const [c,v] of Object.entries(ECACHE))regEmo(c,v.s,v.n);
 const emoLoading=new Map();
@@ -810,7 +821,7 @@ function swatchBg(st,v){
   return `linear-gradient(180deg,color-mix(in srgb,${v},#fff 75%) 0%,${v} 32%,color-mix(in srgb,${v},#000 38%) 55%,color-mix(in srgb,${v},#fff 45%) 72%,color-mix(in srgb,${v},#000 20%) 100%)`}
 // Recently used colours (the custom picker), kept apart from the page so they survive a template change
 const tcolHex=()=>{const a=hexRGB(tcol);return a?'#'+a.map(v=>v.toString(16).padStart(2,'0')).join(''):'#c4122f'};
-const RKEY='scraply-colours';let RECENT=[];try{RECENT=JSON.parse(localStorage.getItem(RKEY)||'[]').filter(hexRGB).slice(0,8)}catch(e){}
+const RKEY='gluemi-colours';let RECENT=[];try{RECENT=JSON.parse(localStorage.getItem(RKEY)||'[]').filter(hexRGB).slice(0,8)}catch(e){}
 function addRecent(c){c=c.toLowerCase();RECENT=[c,...RECENT.filter(x=>x!==c)].slice(0,8);try{localStorage.setItem(RKEY,JSON.stringify(RECENT))}catch(e){}}
 const PALS={
   denim:{n:'Denim',c:['#1f3460','#9fb6d8','#f4efe6','#6f86b0'],bg:['denim','polka_navy']},
@@ -1351,7 +1362,7 @@ $('#txt').addEventListener('input',()=>{const it=sel&&get(sel);if(!it||it.t!=='t
   itemsEl.querySelector(`[data-id="${it.id}"]`).innerHTML=inner(it)+HANDLES;save()});
 
 /* =============== PHOTOS =============== */
-const notImg=f=>{say(`“${f.name}” isn’t an image Scraply can use. Try a JPG, PNG or WebP.`,'error')};
+const notImg=f=>{say(`“${f.name}” isn’t an image Gluemi can use. Try a JPG, PNG or WebP.`,'error')};
 const badImg=(f,url)=>{URL.revokeObjectURL(url);say(/hei[cf]/i.test(f.type+f.name)?'HEIC photos from iPhone can’t be opened in this browser. Save the photo as JPG (or set the camera to “Most compatible”) and try again.':`“${f.name}” couldn’t be opened. The file may be damaged.`,'error')};
 function readImg(file,cb){
   if(!file)return;if(!file.type.startsWith('image/')&&!/\.hei[cf]$/i.test(file.name))return notImg(file);
@@ -1419,7 +1430,7 @@ let dlcap;try{dlcap=window.claude&&window.claude.use?window.claude.use('download
 async function dl(data,name){const blob=typeof data==='string'?toBlob(data):data;let cap=null;try{cap=await Promise.race([dlcap,new Promise(r=>setTimeout(()=>r(null),800))])}catch(e){}
   if(cap){try{await cap.save({filename:name,data:blob});return}catch(e){$('#expmsg').textContent='Download was cancelled. You can also right-click the image to save it.';return}}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove()}
-const fname=()=>`scraply-${DB.fmt}-${sdef().k}`;
+const fname=()=>`gluemi-${DB.fmt}-${sdef().k}`;
 // What went wrong, in words that say what to do next
 const expErr=(e,what='your page')=>{console.error('export failed',e);return navigator.onLine===false?`You seem to be offline. Exporting downloads a small tool the first time, so connect and try again.`
   :/load/i.test(String(e&&e.message))?`The export tool couldn’t load. Check your connection (or turn off a blocker for this site) and try again.`
@@ -1436,7 +1447,7 @@ async function pdfOf(pages){await lib(JSPDF);const d=sdef(),{jsPDF}=window.jspdf
 $('#dlpdf').onclick=async()=>{if(!lastPng)return;expBusy(true,'Making your PDF…');try{await dl((await pdfOf([lastPng])).output('blob'),fname()+'.pdf');expBusy(false,'PDF ready ✓ Check your downloads.')}catch(e){expBusy(false,expErr(e,'the PDF'))}};
 $('#dlall').onclick=async()=>{const keep=P().cur,urls=[],ks=order();expBusy(true,'Rendering all spreads…');
   try{for(const [i,k] of ks.entries()){$('#expmsg').textContent=`Rendering spread ${i+1} of ${ks.length}…`;P().cur=k;render();await new Promise(r=>setTimeout(r,120));urls.push(await snapPage())}P().cur=keep;render();
-    $('#expmsg').textContent='Making your PDF…';await dl((await pdfOf(urls)).output('blob'),'scraply-book.pdf');expBusy(false,'Done ✓ Your book is in your downloads.')}
+    $('#expmsg').textContent='Making your PDF…';await dl((await pdfOf(urls)).output('blob'),'gluemi-book.pdf');expBusy(false,'Done ✓ Your book is in your downloads.')}
   catch(e){P().cur=keep;render();expBusy(false,expErr(e,'your book'))}};
 
 /* =============== FONT LOADING ===============
@@ -1635,25 +1646,25 @@ async function regSW(){if(!('serviceWorker' in navigator))return;
     reg.addEventListener('updatefound',()=>{const w=reg.installing;if(w)w.addEventListener('statechange',()=>{if(w.state==='installed')offer(w)})});
     // an installed app can stay open for days: look for a new version whenever it comes back to the front
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{})});
-  }catch(e){console.warn('Scraply: offline mode is unavailable here',e)}}
+  }catch(e){console.warn('Gluemi: offline mode is unavailable here',e)}}
 if(document.readyState==='complete')soon(regSW);else addEventListener('load',()=>soon(regSW),{once:true});
 
 // Install: Chrome, Edge and Android offer beforeinstallprompt; iOS installs from the Share menu, so it gets a hint instead.
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 let bip=null;
-const iosTip=()=>pill('To install Scraply: tap Share, then Add to Home Screen.');
-function iosTipOnce(){if(!isIOS||standalone())return;try{if(localStorage.getItem('scraply-ios-tip'))return;localStorage.setItem('scraply-ios-tip','1')}catch(e){return}
+const iosTip=()=>pill('To install Gluemi: tap Share, then Add to Home Screen.');
+function iosTipOnce(){if(!isIOS||standalone())return;try{if(localStorage.getItem('gluemi-ios-tip'))return;localStorage.setItem('gluemi-ios-tip','1')}catch(e){return}
   setTimeout(iosTip,4000)}
 if(isIOS&&!standalone())inst.hidden=false;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e;inst.hidden=false});
-addEventListener('appinstalled',()=>{bip=null;inst.hidden=true;pwa.hidden=true;say('Scraply is installed ✓ Open it from your home screen or apps.')});
+addEventListener('appinstalled',()=>{bip=null;inst.hidden=true;pwa.hidden=true;say('Gluemi is installed ✓ Open it from your home screen or apps.')});
 inst.addEventListener('click',async()=>{
   if(!bip){if(isIOS)iosTip();return}
   const e=bip;bip=null;inst.hidden=true;   // a prompt can only be shown once; the browser offers a new one later
-  try{await e.prompt();const c=await e.userChoice;if(c&&c.outcome==='dismissed')say('No problem. You can install Scraply later from your browser’s menu.')}
+  try{await e.prompt();const c=await e.userChoice;if(c&&c.outcome==='dismissed')say('No problem. You can install Gluemi later from your browser’s menu.')}
   catch(err){console.error('install prompt',err);say('Couldn’t open the install dialog. Use “Install app” or “Add to Home Screen” in your browser’s menu.','error')}});
 
 // Offline: everything already on the device keeps working; things that need a first download say so where they are used.
-addEventListener('offline',()=>say('You’re offline. Scraply keeps working, and your pages stay saved on this device.'));
+addEventListener('offline',()=>say('You’re offline. Gluemi keeps working, and your pages stay saved on this device.'));
 addEventListener('online',()=>say('Back online ✓'));

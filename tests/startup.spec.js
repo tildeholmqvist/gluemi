@@ -30,7 +30,7 @@ test('the hero uses only self-hosted typefaces; Google Fonts waits until after t
   const urls = await page.evaluate(() => [...document.querySelectorAll('head style')].flatMap(s => [...s.textContent.matchAll(/url\((assets\/fonts\/[^)]+)\)/g)].map(m => m[1])));
   expect(urls.length).toBeGreaterThan(10);
   for (const u of new Set(urls)) expect((await page.request.get(u)).status(), u).toBe(200);
-  expect(await page.evaluate(() => document.fonts.check('16px "Instrument Sans"') && document.fonts.check('italic 24px "Bodoni Moda"', 'scraply'))).toBe(true);
+  expect(await page.evaluate(() => document.fonts.check('16px "Instrument Sans"') && document.fonts.check('italic 24px "Bodoni Moda"', 'gluemi'))).toBe(true);
   // the first scroll lets the rest come
   await page.mouse.wheel(0, 400);
   await expect.poll(() => page.evaluate(() => !!document.querySelector(`link[href="${GF_DECO}"]`))).toBe(true);

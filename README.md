@@ -1,12 +1,14 @@
-# Scraply
+# Gluemi
 
-**Live: [tildeholmqvist.github.io/scraply](https://tildeholmqvist.github.io/scraply/)**
+**Live: [tildeholmqvist.github.io/gluemi](https://tildeholmqvist.github.io/gluemi/)**
 
 *your life, edited.*
 
+> Gluemi was called **Scraply** until December 2026. Work saved in your browser under the old name moves over by itself the first time you open Gluemi.
+
 A digital scrapbook studio. Pick a format, start from a template and make it yours with your own photos, die-cut stickers, patterned papers and editorial type.
 
-[![Tests](https://github.com/tildeholmqvist/scraply/actions/workflows/test.yml/badge.svg)](https://github.com/tildeholmqvist/scraply/actions/workflows/test.yml)
+[![Tests](https://github.com/tildeholmqvist/gluemi/actions/workflows/test.yml/badge.svg)](https://github.com/tildeholmqvist/gluemi/actions/workflows/test.yml)
 
 ## Features
 - **Four formats:** book (with as many spreads as you like), folded card (front + inside), postcard (front + back) and 9:16 story
@@ -20,22 +22,22 @@ A digital scrapbook studio. Pick a format, start from a template and make it you
 - **Editing:** drag, rotate, resize, snap guides, arrow-key nudging, undo, pinch and rotate on touch
 - **Export:** PNG, PDF and all book spreads as one PDF
 - **Share link:** the layout, text and stickers are packed into the URL
-- **Installable app that works offline:** add Scraply to your home screen or dock; after the first visit it opens without internet
-- **Private by design:** no accounts, no cookies, no analytics. Work stays in your browser ([privacy](https://tildeholmqvist.github.io/scraply/privacy.html))
+- **Installable app that works offline:** add Gluemi to your home screen or dock; after the first visit it opens without internet
+- **Private by design:** no accounts, no cookies, no analytics. Work stays in your browser ([privacy](https://tildeholmqvist.github.io/gluemi/privacy.html))
 
 ## Screenshots
 <!-- Add the images to /screenshots with these file names, or change the paths below. -->
 
 | The cover | The studio |
 | --- | --- |
-| ![The Scraply homepage with the cut-out SCRAPLY masthead](screenshots/hero.png) | ![The studio with a book spread and the tool panel](screenshots/studio.png) |
+| ![The Gluemi homepage with the cut-out GLUEMI masthead](screenshots/hero.png) | ![The studio with a book spread and the tool panel](screenshots/studio.png) |
 
 | A finished spread | On mobile |
 | --- | --- |
 | ![A finished scrapbook spread with photos, stickers and torn paper](screenshots/spread.png) | ![The studio on a phone, with the tab bar at the bottom](screenshots/mobile.png) |
 
 ## Install the app
-Scraply is a Progressive Web App: it can be installed like an app, opens in its own window and works offline after the first visit.
+Gluemi is a Progressive Web App: it can be installed like an app, opens in its own window and works offline after the first visit.
 
 - **iPhone and iPad (Safari):** tap **Share**, then **Add to Home Screen**.
 - **Android (Chrome):** tap **Install app** in the page footer, or **⋮ → Install app**.
@@ -54,7 +56,7 @@ Plain HTML, CSS and JavaScript. No framework and no build step: the files in the
 | `app.js` | All logic, in sections marked `/* ===== … ===== */`: formats and templates, stickers, papers, rendering, editing, export, share links, cut-out |
 | `privacy.html` | The privacy page |
 | `404.html` | The "page not found" page. Self-contained, because GitHub Pages serves it at any missing path |
-| `manifest.webmanifest` | The app manifest: name, colours and icons, so Scraply can be installed |
+| `manifest.webmanifest` | The app manifest: name, colours and icons, so Gluemi can be installed |
 | `sw.js` | The service worker: keeps the app on the device so it opens offline, and caches CDN files after their first use. **Bump `CACHE_VERSION` in it on every deploy** |
 | `assets/` | Favicons, app icons (192, 512 and a maskable 512), self-hosted fonts and the social sharing image (`og-image.png`, 1200×630) |
 | `tools/app-icon.html` | The source of the app icons. Open it with `?size=512` (add `&mask=1` for the maskable one) and screenshot the square |
@@ -80,7 +82,7 @@ Nothing is installed to run the site. A few libraries load from public CDNs, at 
 | [@mediapipe/tasks-vision](https://ai.google.dev/edge/mediapipe) | 0.10.14 | Backup cut-out | jsDelivr (+ model v1 from Google Cloud Storage) | Pinned version* |
 | [Twemoji](https://github.com/jdecked/twemoji) (`@twemoji/svg`) | 15.0.0 | Emoji stickers (graphics CC-BY 4.0) | jsDelivr | Pinned version; each SVG is checked before use* |
 | [Google Fonts](https://fonts.google.com) | – | The decorative typefaces (SIL Open Font License), requested after the first view | Google Fonts | Not possible* |
-| Self-hosted fonts | – | Instrument Sans, Instrument Serif and Courier Prime, and the hero letters' typefaces cut down to S C R A P L Y (SIL Open Font License) | This site (`assets/fonts`) | Same origin |
+| Self-hosted fonts | – | Instrument Sans, Instrument Serif and Courier Prime, and the hero letters' typefaces cut down to G L U E M I (SIL Open Font License) | This site (`assets/fonts`) | Same origin |
 
 Once a CDN file has been used, the service worker keeps a copy on the device, so it also works offline. Files at a pinned version are served from that copy; the Google Fonts stylesheet is refreshed in the background.
 
@@ -114,6 +116,7 @@ What they cover:
 - **Smoke** (`tests/smoke.spec.js`): the page loads without console errors; every format and surface opens; a sticker and an emoji can be added and survive a reload; export gives a real PNG and PDF; friendly messages when the export library can't load, a file isn't an image, storage is full or a share link is broken; meta tags, icons, sitemap, privacy and 404 pages.
 - **Unit** (`tests/unit.spec.js`): pure functions in `app.js`: share link pack/unpack, the clip-path generators (torn, wavy, corners, burst, blob, heart), `mkItem`, `esc`, `emoCode`, that every template only uses things that exist, and that sticker SVG ids never clash.
 - **Template previews** (`tests/previews.spec.js`): the front-page carousels: captions, lazy rendering, hover auto-play that pauses over the controls, arrows, dots and arrow keys, no auto-play on touch or with reduced motion, a real touch swipe, 44px dots, and that a click opens exactly that template.
+- **Name** (`tests/brand.spec.js`): the hero spells GLUEMI and every letter can come out in either case, the self-hosted hero typefaces have every glyph of `GLUEMIgluemi`, and data saved under the old Scraply keys moves to the new ones without overwriting anything.
 - **App and offline** (`tests/pwa.spec.js`): the manifest and its icons, that `sw.js` precaches files that exist (every font included), that it registers only after load, that the page, the studio and the 404 page open offline after the first visit, the "New version available" note, the install button and the one-time iOS tip, and the offline messages.
 - **Start-up** (`tests/startup.spec.js`): the studio is only built when needed, nothing is rasterized at start, and the hero uses only self-hosted typefaces.
 - **Accessibility** (`tests/a11y.spec.js`): axe-core (WCAG 2.1 A/AA) on the page, every tool panel, the export dialog, privacy and 404; keyboard use of dialogs and tabs; visible focus; the skip link; reduced motion.
@@ -143,4 +146,4 @@ To undo several commits, revert them newest first, or revert a range: `git rever
 Your visitors' saved work is in their own browsers, so a revert never touches it. One thing to know: if the reverted change bumped `KEY` in `app.js` (the storage key), the revert changes the key back.
 
 ## How I built it
-Scraply is my idea, and I did the concept, art direction and design: the editorial look, the formats, the templates and how the studio should feel to use. I built it with AI as my pair programmer. I described what I wanted, reviewed and tested every change in the browser, and steered the result until it matched my vision. Claude wrote the code.
+Gluemi is my idea, and I did the concept, art direction and design: the editorial look, the formats, the templates and how the studio should feel to use. I built it with AI as my pair programmer. I described what I wanted, reviewed and tested every change in the browser, and steered the result until it matched my vision. Claude wrote the code.
