@@ -74,10 +74,10 @@ test('a photobooth strip fills one cell at a time and keeps a photo when it chan
   // a chosen cell gets the photo
   await page.evaluate(() => { boothCell = 2 });
   await page.locator('#swapf').setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: PNG });
-  await expect.poll(() => page.evaluate(() => get(sel).cells.map(Boolean))).toEqual([false, false, true]);
+  await expect.poll(() => page.evaluate(() => cellsOf(get(sel)).map(Boolean))).toEqual([false, false, true]);
   // with no cell chosen, the first empty one
   await page.locator('#swapf').setInputFiles({ name: 'b.png', mimeType: 'image/png', buffer: PNG });
-  await expect.poll(() => page.evaluate(() => get(sel).cells.map(Boolean))).toEqual([true, false, true]);
+  await expect.poll(() => page.evaluate(() => cellsOf(get(sel)).map(Boolean))).toEqual([true, false, true]);
   await expect(page.locator('#items .f-booth3 [data-cell] img')).toHaveCount(2);
   // switching to another frame keeps the first photo; back to a booth it becomes the first cell
   await openTab(page, 'pics');
