@@ -242,3 +242,8 @@ test.describe('project files', () => {
     expect(r).toEqual(['Card 3', 'Wedding', 'Card 1 (2)', 'Story 2']);
   });
 });
+
+test('tplYear: January and February look back at last year, March on is this year', async () => {
+  const r = await page.evaluate(() => ['2026-12-31', '2027-01-01', '2027-02-28', '2028-02-29', '2027-03-01', '2027-06-15'].map(d => tplYear(new Date(d + 'T12:00:00'))));
+  expect(r).toEqual([2026, 2026, 2026, 2027, 2027, 2027]);
+});
