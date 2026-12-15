@@ -649,11 +649,13 @@ const emoCode=ch=>{const c=[...ch].map(x=>x.codePointAt(0).toString(16));return 
 const EKEY='gluemi-emoji';let ECACHE={};try{ECACHE=JSON.parse(localStorage.getItem(EKEY)||'{}')}catch(e){}
 const regEmo=(code,svg,name)=>STK['emo_'+code]={cat:'emoji',tags:name||'emoji',w:120,fn:null,txt:[],room:[],svg,emo:1};
 for(const [c,v] of Object.entries(ECACHE))regEmo(c,v.s,v.n);
+// An emoji SVG we accept: plain SVG, no scripts, handlers or outside links (used for downloads and for emoji inside .gluemi files)
+const okEmo=t=>/^<svg[\s>]/.test(t)&&!/<script|<foreignObject|\son\w+=|javascript:|href="(?!#)/i.test(t);
 const emoLoading=new Map();
 const emoName=c=>{for(const [,l] of EMO)for(const [ch,n] of l)if(emoCode(ch)===c)return n;return 'emoji'};
 function loadEmo(code,name){if(STK['emo_'+code])return Promise.resolve(STK['emo_'+code]);
   if(!emoLoading.has(code))emoLoading.set(code,fetch(TWEMOJI+code+'.svg').then(r=>{if(!r.ok)throw new Error('emoji '+r.status);return r.text()}).then(t=>{
-    t=t.trim();if(!/^<svg[\s>]/.test(t)||/<script|<foreignObject|\son\w+=|javascript:|href="(?!#)/i.test(t))throw new Error('unexpected emoji file');
+    t=t.trim();if(!okEmo(t))throw new Error('unexpected emoji file');
     ECACHE[code]={s:t,n:name};try{localStorage.setItem(EKEY,JSON.stringify(ECACHE))}catch(e){}return regEmo(code,t,name)}).finally(()=>emoLoading.delete(code)));
   return emoLoading.get(code)}
 function emoGrid(q){const g=EMO.map(([n,l])=>{const m=l.filter(([c,t])=>!q||t.includes(q));
@@ -1090,7 +1092,9 @@ function pagesHTML(d,s){let h='';
   return h;
 }
 function renderPages(){$('#pages').innerHTML=pagesHTML(sdef(),surf())}
-function miniHTML(fmt,ti){const d=FMT[fmt].s[0],P2=build(fmt,ti),s=P2.surf[d.k];dcMini=true;
+function miniHTML(fmt,ti){const d=FMT[fmt].s[0];return miniOf(fmt,build(fmt,ti).surf[d.k],d)}
+// A small picture of one surface s (template tiles, format previews, the My projects dialog)
+function miniOf(fmt,s,d=FMT[fmt].s[0]){dcMini=true;
   try{return `<div class="mini ${fmt}" style="width:${d.w}px;height:${d.h}px">${pagesHTML(d,s)}${[...s.items].sort((a,b)=>a.z-b.z).map(it=>`<div class="it" style="transform:${tf(it)};--s:${it.s}">${inner(it)}</div>`).join('')}</div>`}finally{dcMini=false}}
 const itemHTML=it=>`<div class="it${it.id===sel?' sel':''}" data-id="${it.id}" style="transform:${tf(it)};--s:${it.s};z-index:${it.z}">${inner(it)}${HANDLES}</div>`;
 /* =============== STUDIO START ===============
@@ -1302,7 +1306,7 @@ function add(o){commit();o.id=++P().n;o.z=maxZ()+1;o.r=o.r??Math.round(Math.rand
 const changed=it=>{updItem(it);syncUI();save()};
 function setFmt(f){if(!FMT[f])return;DB.fmt=f;sel=null;hist=[];render()}
 // A template replaces the current spread (book) or the whole card/postcard/story. Undo brings back what was there.
-function applyTpl(ti){commit();if(DB.fmt==='book')P().surf[sdef().k]=surfFromTpl('book',ti,'spread',P());else{const keep=P().cur;DB.data[DB.fmt]=build(DB.fmt,ti);P().cur=keep}
+function applyTpl(ti){commit();if(DB.fmt==='book')P().surf[sdef().k]=surfFromTpl('book',ti,'spread',P());else{const {cur,id,name}=P();DB.data[DB.fmt]=Object.assign(build(DB.fmt,ti),{cur,id,name})}
   sel=null;closeSheet();render();if(DB.fmt==='book')turn()}
 // From a preview on the front page: open that format with that template, showing the side the preview showed
 function openTpl(f,ti){if(!FMT[f]||!TPL[f][ti])return;setFmt(f);if(f!=='book')P().cur=FMT[f].s[0].k;applyTpl(ti);
@@ -1379,6 +1383,7 @@ $('#swapf').onchange=e=>{const it=sel&&get(sel);if(it&&e.target.files[0])fill(it
 stage.addEventListener('dragover',e=>{e.preventDefault();$('#hint').hidden=false});
 stage.addEventListener('dragleave',()=>{$('#hint').hidden=true});
 stage.addEventListener('drop',e=>{e.preventDefault();$('#hint').hidden=true;const files=[...e.dataTransfer.files];if(!files.length)return;
+  if(files.some(f=>/\.gluemi$/i.test(f.name))){files.filter(f=>/\.gluemi$/i.test(f.name)).forEach(importFile);return}
   const el=e.target.closest('.it'),it=el&&get(+el.dataset.id);
   if(it&&it.t==='photo')fill(it,files.shift());
   const p=pt(e);files.forEach((f,i)=>addPhoto(f,{x:p.x+i*30,y:p.y+i*30}))});
@@ -1470,6 +1475,145 @@ function gfAll(){return gfAllP||(gfAllP=new Promise(ok=>soon(()=>{
    if(!bad){fl.hidden=true;return}fl.textContent='Some typefaces couldn’t load, so text may look plainer. Check your connection and reload.';fl.classList.add('warn');fl.hidden=false};
  document.fonts.ready.then(fin);setTimeout(fin,15000)}
 
+/* =============== PROJECTS & FILES ===============
+   Each format can hold several projects. DB.data[f] is the open one (everything else reads it through P()); DB.shelf[f] keeps the others,
+   most recently open first. Every project has an id and a name (pjMeta). Opening, adding or deleting the open project clears undo, as
+   changing format does, because undo snapshots belong to one project.
+   A .gluemi file is JSON: {app:'gluemi', version:FILEV, saved, projects:[{fmt, name, p}], emoji?:{code:{s,n}}, mine?:[{src,ar}]}.
+   Photos and own stickers are data URLs inside the items, so a file opens complete on any device; the SVGs of emoji used travel along.
+   Opening a file only ever adds projects. Everything read from a file or a share link goes through cleanProj before it is rendered.
+   Bump FILEV only when old Gluemi versions can't read the new files; readGluemi refuses files newer than it knows. */
+const FILEV=1;
+const Cap=f=>f[0].toUpperCase()+f.slice(1);
+const shelf=f=>{DB.shelf=DB.shelf||{};return DB.shelf[f]||(DB.shelf[f]=[])};
+const projs=f=>[DB.data[f],...shelf(f)];
+const pjId=()=>'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+// A free name for a project of format f: `want` if it is free, else `want (2)`…; without `want`, "Card 1", "Card 2"…
+function pjName(f,want){const used=new Set(projs(f).map(p=>p.name));if(want&&!used.has(want))return want;
+  for(let i=want?2:1;;i++){const n=want?`${want} (${i})`:`${Cap(f)} ${i}`;if(!used.has(n))return n}}
+function pjMeta(){for(const f in FMT)for(const p of projs(f)){if(!p.id)p.id=pjId();if(!p.name)p.name=pjName(f)}}
+pjMeta();
+function openProj(f,id){if(DB.data[f].id!==id){const s=shelf(f),i=s.findIndex(p=>p.id===id);if(i<0)return false;s.unshift(DB.data[f]);DB.data[f]=s.splice(i+1,1)[0]}
+  DB.fmt=f;sel=null;hist=[];render();return true}
+function newProj(f){const p=build(f,0);p.id=pjId();p.name=pjName(f);shelf(f).unshift(DB.data[f]);DB.data[f]=p;DB.fmt=f;sel=null;hist=[];render();return p}
+function delProj(f,id){const s=shelf(f);
+  if(DB.data[f].id===id){if(!s.length)return false;DB.data[f]=s.shift();if(DB.fmt===f){sel=null;hist=[]}}
+  else{const i=s.findIndex(p=>p.id===id);if(i<0)return false;s.splice(i,1)}
+  render();return true}
+
+// --- reading untrusted projects: strict types, data-URL images only, no quotes or markup in anything that lands in an attribute
+const SAFE=/^[^"'<>;\\`]*$/,IMGURL=/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+=*$/,EMOK=/^emo_[0-9a-f]{2,6}(-[0-9a-f]{2,6})*$/,SKEY=/^[\w-]{1,40}$/;
+const bad=why=>{throw new Error('not a valid project: '+why)};
+function cleanItem(it){if(!it||typeof it!=='object'||Array.isArray(it))bad('item');const o={};
+  for(const [k,v] of Object.entries(it)){
+    if(k==='txt'){if(typeof v!=='string')bad('txt');o.txt=v.slice(0,5000)}
+    else if(k==='tx'){if(v===null){o.tx=null;continue}if(!Array.isArray(v)||v.length>12)bad('tx');o.tx=v.map(s=>s==null?null:String(s).slice(0,300))}
+    else if(k==='src'){if(v!==null&&(typeof v!=='string'||!IMGURL.test(v)))bad('src');o.src=v}
+    else if(typeof v==='number'){if(!isFinite(v))bad(k);o[k]=v}
+    else if(typeof v==='string'){if(v.length>200||!SAFE.test(v))bad(k);o[k]=v}
+    else if(typeof v==='boolean'||v===null)o[k]=v;
+    else bad(k)}
+  if(!['sticker','text','photo','paper'].includes(o.t))bad('type');
+  for(const k of ['id','x','y'])if(typeof o[k]!=='number')bad(k);
+  for(const [k,d] of [['r',0],['s',1],['z',0]])if(typeof o[k]!=='number')o[k]=d;
+  if(o.t==='sticker'&&!o.src&&(typeof o.k!=='string'||(/^emo_/.test(o.k)&&!EMOK.test(o.k))))bad('sticker');
+  if((o.t==='photo'||o.t==='paper')&&(typeof o.w!=='number'||typeof o.h!=='number'))bad('size');
+  return o}
+function cleanSurf(s){if(!s||typeof s!=='object'||!Array.isArray(s.items)||s.items.length>1000)bad('surface');
+  const bg=(Array.isArray(s.bg)?s.bg:[]).slice(0,2).map(k=>typeof k==='string'&&BG[k]?k:'white');while(bg.length<2)bg.push(bg[0]||'white');
+  const o={bg,items:s.items.map(cleanItem)};if(typeof s.tpl==='number')o.tpl=s.tpl;return o}
+// A project of format f from outside (a file, a share link): throws on anything malformed, else returns a clean copy that is safe to render.
+function cleanProj(f,p){if(!FMT[f]||!p||typeof p!=='object'||!p.surf||typeof p.surf!=='object'||Array.isArray(p.surf))bad('project');
+  const surf={};
+  if(f==='book'){for(const [k,s] of Object.entries(p.surf)){if(!SKEY.test(k))bad('key');surf[k]=cleanSurf(s)}}
+  else for(const {k} of FMT[f].s)surf[k]=p.surf[k]?cleanSurf(p.surf[k]):{bg:['white','white'],items:[]};
+  const keys=Object.keys(surf);if(!keys.length||keys.length>300)bad('surfaces');
+  const o={n:0,cur:keys.includes(p.cur)?p.cur:keys[0],surf};
+  if(f==='book'){const ord=Array.isArray(p.order)?p.order.filter((k,i,a)=>surf[k]&&a.indexOf(k)===i):[];o.order=[...ord,...keys.filter(k=>!ord.includes(k))]}
+  for(const s of keys)for(const it of surf[s].items)if(it.id>o.n)o.n=it.id;
+  if(typeof p.n==='number'&&isFinite(p.n)&&p.n>o.n)o.n=p.n;
+  if(typeof p.tpl==='number')o.tpl=p.tpl;
+  return o}
+
+// --- .gluemi files
+const FERR={
+  notours:'This isn’t a Gluemi file. Choose a file that ends in .gluemi, made with “Save project file”.',
+  broken:'This Gluemi file is damaged, so it can’t be opened. If you have another copy, try that one.',
+  newer:'This file was saved by a newer version of Gluemi. Reload this page to update, then open the file again.',
+  empty:'This Gluemi file has no pages in it.',
+  big:'This file is too large to be a Gluemi file.',
+  full:'There isn’t room in this browser for these pages. Photos take the most space: delete a project or a few photos, then try again.'};
+function fileOf(list,all){const emoji={};
+  for(const [,p] of list)for(const s of Object.values(p.surf))for(const it of s.items)if(it.t==='sticker'&&!it.src&&EMOK.test(it.k||'')&&STK[it.k])emoji[it.k.slice(4)]={s:STK[it.k].svg,n:STK[it.k].tags};
+  const o={app:'gluemi',version:FILEV,saved:new Date().toISOString(),projects:list.map(([f,p])=>{const {id,name,...q}=p;return{fmt:f,name,p:q}})};
+  if(Object.keys(emoji).length)o.emoji=emoji;if(all&&DB.mine&&DB.mine.length)o.mine=DB.mine;
+  return JSON.stringify(o)}
+// The text of a .gluemi file → {projects:[{fmt,name,p}], emoji, mine}, all cleaned. Throws an Error whose .why is a key of FERR.
+function readGluemi(text){const no=why=>{const e=new Error(why);e.why=why;throw e};let o;
+  try{o=JSON.parse(text)}catch(e){no(/"app"\s*:\s*"gluemi"/.test(String(text).slice(0,200))?'broken':'notours')}
+  if(!o||typeof o!=='object'||o.app!=='gluemi')no('notours');
+  if(!Number.isInteger(o.version)||o.version<1)no('broken');
+  if(o.version>FILEV)no('newer');
+  if(!Array.isArray(o.projects))no('broken');if(!o.projects.length)no('empty');
+  let projects;try{projects=o.projects.map(e=>{if(!e||typeof e!=='object')bad('entry');return{fmt:e.fmt,name:typeof e.name==='string'?e.name.trim().slice(0,60):'',p:cleanProj(e.fmt,e.p)}})}
+  catch(e){console.warn('Gluemi file:',e.message);no('broken')}
+  const emoji={};if(o.emoji&&typeof o.emoji==='object')for(const [c,v] of Object.entries(o.emoji))
+    if(EMOK.test('emo_'+c)&&v&&typeof v.s==='string'&&okEmo(v.s.trim()))emoji[c]={s:v.s.trim(),n:typeof v.n==='string'?v.n.slice(0,80):'emoji'};
+  const mine=Array.isArray(o.mine)?o.mine.filter(m=>m&&typeof m.src==='string'&&IMGURL.test(m.src)&&typeof m.ar==='number'&&isFinite(m.ar)).map(m=>({src:m.src,ar:m.ar})):[];
+  return{projects,emoji,mine}}
+// Adds what readGluemi gave as new projects (never touching existing ones) and opens the first. Rolls back if storage is full.
+function addFrom(r){const added=[],mine0=DB.mine;
+  for(const {fmt,name,p} of r.projects){p.id=pjId();p.name=pjName(fmt,name||undefined);shelf(fmt).push(p);added.push([fmt,p])}
+  if(r.mine.length){const have=new Set((DB.mine||[]).map(m=>m.src));DB.mine=[...(DB.mine||[]),...r.mine.filter(m=>!have.has(m.src))].slice(0,24)}
+  try{localStorage.setItem(KEY,JSON.stringify(DB))}
+  catch(e){for(const [f,p] of added){const s=shelf(f);s.splice(s.indexOf(p),1)}DB.mine=mine0;const x=new Error('full');x.why='full';throw x}
+  let reg=false;for(const [c,v] of Object.entries(r.emoji))if(!STK['emo_'+c]){ECACHE[c]=v;regEmo(c,v.s,v.n);reg=true}
+  if(reg)try{localStorage.setItem(EKEY,JSON.stringify(ECACHE))}catch(e){/* emoji are fetched again if they don't fit */}
+  if(r.mine.length)paintMine();
+  openProj(added[0][0],added[0][1].id);return added}
+const fileSlug=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'gluemi';
+// iPhone and iPad get the share sheet, where "Save to Files" is; elsewhere the file downloads. False if the person cancelled.
+async function deliver(text,name){const file=new File([text],name,{type:'application/json'});
+  if(isIOS&&navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file]});return true}catch(e){if(e.name==='AbortError')return false;console.warn('Share sheet failed, downloading instead',e)}}
+  await dl(file,name);return true}
+const pmsg=(m,kind)=>{$('#pmsg').textContent=m;say(m,kind)};
+async function saveFile(all){pjMeta();
+  try{const list=all?Object.keys(FMT).flatMap(f=>projs(f).map(p=>[f,p])):[[DB.fmt,P()]];
+    const name=all?`gluemi-${new Date().toISOString().slice(0,10)}.gluemi`:fileSlug(P().name)+'.gluemi';
+    if(!await deliver(fileOf(list,all),name))return pmsg('Nothing was saved.');
+    pmsg(all?`Saved all ${list.length} projects in “${name}” ✓ Use “Open project file…” to bring them back, here or on another device.`:`Saved “${P().name}” as “${name}” ✓ The photos are inside the file.`)}
+  catch(e){console.error('Save project file failed',e);pmsg('Couldn’t save the file. Try again, or export the page as PNG or PDF to keep a picture of it.','error')}}
+async function importFile(file){if(!file)return;
+  try{if(file.size>200*1024*1024){const x=new Error('big');x.why='big';throw x}
+    const added=addFrom(readGluemi(await file.text())),[f,p]=added[0];closeModal($('#proj'));
+    say(added.length>1?`Added ${added.length} projects ✓ “${p.name}” is open, the others are under My projects. Nothing you had was changed.`:`Opened “${p.name}” ✓ It’s a new ${f}. Your other work is still under My projects.`)}
+  catch(e){if(!e.why)console.error('Open project file failed',e);pmsg(FERR[e.why]||'Couldn’t open this file. Try again.','error')}}
+
+// --- the My projects dialog
+// "stories", not "storys": the plural of a format's name, for the dialog's subtitle and messages
+const fmtPl=f=>f.endsWith('y')?f.slice(0,-1)+'ies':f+'s';
+const pjFirst=(f,p)=>p.surf[f==='book'?(p.order||Object.keys(p.surf))[0]:FMT[f].s[0].k];
+function paintProj(){pjMeta();const f=DB.fmt,d=FMT[f].s[0],list=projs(f);
+  $('#prf').textContent=Cap(fmtPl(f));$('#pnew').textContent='+ New '+f;$('#plist').className='pjs '+f;
+  $('#plist').innerHTML=list.map((p,i)=>{const n=f==='book'?(p.order||Object.keys(p.surf)).length:0;
+    return `<li class="pj"><button class="pjo" data-pj="${p.id}"${i?'':' aria-current="true"'}><span class="pv" style="aspect-ratio:${d.w}/${d.h}" aria-hidden="true">${miniOf(f,pjFirst(f,p),d)}</span><b>${esc(p.name)}</b><small>${i?'Open':'Open now'}${n?` · ${n} spread${n>1?'s':''}`:''}</small></button>`+
+      (list.length>1?`<button class="pjx" data-pjdel="${p.id}" aria-label="Delete ${esc(p.name)}">Delete</button>`:'')+'</li>'}).join('');
+  requestAnimationFrame(()=>{for(const v of $$('#plist .pv')){const m=v.firstElementChild;if(m)m.style.setProperty('--k',v.clientWidth/d.w)}})}
+$('#projects').onclick=()=>{paintProj();$('#pmsg').textContent='';openModal($('#proj'))};
+$('#prmx').onclick=()=>closeModal($('#proj'));$('#proj').addEventListener('click',e=>{if(e.target.id==='proj')closeModal($('#proj'))});
+$('#pnew').onclick=()=>{const p=newProj(DB.fmt);closeModal($('#proj'));say(`Started “${p.name}” ✓ Your other ${fmtPl(DB.fmt)} are under My projects.`)};
+$('#plist').addEventListener('click',e=>{const o=e.target.closest('[data-pj]'),x=e.target.closest('[data-pjdel]');
+  if(o){openProj(DB.fmt,o.dataset.pj);closeModal($('#proj'));say(`Opened “${P().name}”.`);return}
+  if(!x)return;
+  if(!x.dataset.armed){x.dataset.armed='1';x.textContent='Delete? Tap again';setTimeout(()=>{if(x.isConnected){delete x.dataset.armed;x.textContent='Delete'}},2500);return}
+  const p=projs(DB.fmt).find(q=>q.id===x.dataset.pjdel);if(p&&delProj(DB.fmt,p.id)){paintProj();$('#pnew').focus();pmsg(`Deleted “${p.name}”.`)}});
+$('#fsave').onclick=()=>saveFile(false);
+$('#fall').onclick=()=>saveFile(true);
+// iOS greys out files whose type it doesn't know (.gluemi) when accept is set, so it lets any file through there; readGluemi checks it
+$('#fopenb').onclick=()=>{const i=$('#fopen');if(isIOS)i.removeAttribute('accept');i.click()};
+$('#fopen').onchange=e=>{const f=e.target.files[0];e.target.value='';importFile(f)};
+
 /* =============== SHARE LINK =============== */
 const b64u=u8=>btoa(String.fromCharCode(...u8)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const ub64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
@@ -1481,7 +1625,8 @@ $('#share').onclick=async()=>{const b=$('#share');try{const p=JSON.parse(JSON.st
   try{await navigator.clipboard.writeText(url);b.textContent='Link copied ✓';say('Link copied ✓ It carries your layout, text and stickers. Photos stay on your device.')}
   catch(e){history.replaceState(null,'',url);b.textContent='Copy from the address bar';say('Your browser didn’t allow copying, so the link is now in the address bar. Copy it from there.','error')}}
   catch(e){console.error('share failed',e);say('Couldn’t make a share link for this page. Try again.','error')}setTimeout(()=>b.textContent='Share link',2600)};
-if(location.hash.startsWith('#share=')){unpack(location.hash.slice(7)).then(o=>{if(!o||!FMT[o.f]||!o.p||!o.p.surf)throw new Error('bad share');DB.fmt=o.f;DB.data[o.f]=o.p;sel=null;render();$('#studio').scrollIntoView();say('Opened a shared page ✓ Add your own photos to the empty frames.')})
+if(location.hash.startsWith('#share=')){unpack(location.hash.slice(7)).then(o=>{if(!o||!FMT[o.f])throw new Error('bad share');const p=cleanProj(o.f,o.p);p.id=pjId();p.name=pjName(o.f,'Shared '+o.f);shelf(o.f).push(p);
+  history.replaceState(null,'',location.pathname+location.search);/* a reload must not add it again */openProj(o.f,p.id);$('#studio').scrollIntoView();say('Opened a shared page ✓ It’s a new project, so your own work is still under My projects. Add your own photos to the empty frames.')})
   .catch(e=>{console.warn('share link',e);say('This share link looks incomplete, so it couldn’t be opened. Ask for a new link, or start from a template.','error')})}
 
 /* =============== AI CUT-OUT =============== */
@@ -1558,10 +1703,6 @@ let armed=null;
 $('#clear').onclick=()=>{const b=$('#clear');if(!armed){b.textContent='Sure? Click again';armed=setTimeout(()=>{armed=null;b.textContent='Clear page'},2500);return}
   clearTimeout(armed);armed=null;b.textContent='Clear page';commit();surf().items=[];sel=null;render()};
 
-let armedN=null;
-$('#newp').onclick=()=>{const b=$('#newp');if(!armedN){b.textContent='Start over? Click again';armedN=setTimeout(()=>{armedN=null;b.textContent='New project'},2500);return}
-  clearTimeout(armedN);armedN=null;b.textContent='New project';for(const f in FMT)DB.data[f]=build(f,0);DB.pal='cherry';sel=null;hist=[];render();
-  say('Fresh start ✓ Every format is back to its first template. Your uploaded stickers are still under Stickers.')};
 window.addEventListener('keydown',e=>{if(e.target.matches('textarea,input'))return;
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}
   else if((e.key==='Delete'||e.key==='Backspace')&&sel){e.preventDefault();commit();itemsEl.querySelector(`[data-id="${sel}"]`)?.remove();surf().items=surf().items.filter(o=>o.id!==sel);select(null);save()}

@@ -5,7 +5,7 @@ import { openStudio, openTab, isMobile } from './helpers.js';
 
 // The page itself (#items) and the template minis (front page .fm .mini, Templates panel #tpls .mini) are artwork: stickers, photos and type in many colours.
 // Contrast rules don't apply to artwork, so axe checks everything around it.
-const axe = page => new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).exclude('#items').exclude('.fm .mini').exclude('#tpls .mini').exclude('.hero .word');
+const axe = page => new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).exclude('#items').exclude('.fm .mini').exclude('#tpls .mini').exclude('#plist .mini').exclude('.hero .word');
 const summary = r => r.violations.map(v => `${v.id}: ${v.nodes.slice(0, 4).map(n => n.target.join(' ')).join(' | ')}`);
 
 test('front page and studio pass axe', async ({ page }) => {
@@ -64,6 +64,21 @@ test('the export dialog: focus moves in, Tab stays in, Esc closes and gives focu
   }
   await page.keyboard.press('Escape');
   await expect(dlg).toBeHidden();
+  await expect(open).toBeFocused();
+});
+
+test('the My projects dialog: named buttons, no axe issues, Esc gives focus back', async ({ page }) => {
+  await openStudio(page);
+  await page.evaluate(() => newProj(DB.fmt)); // two projects, so each also gets a Delete button
+  const open = page.locator('#projects');
+  await open.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#proj [role=dialog]')).toBeVisible();
+  await expect(page.locator('#prmx')).toBeFocused();
+  await expect(page.locator('#plist .pjx')).toHaveCount(2);
+  expect(summary(await axe(page).include('#proj').analyze())).toEqual([]);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#proj [role=dialog]')).toBeHidden();
   await expect(open).toBeFocused();
 });
 

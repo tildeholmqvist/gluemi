@@ -174,3 +174,71 @@ test.describe('text colours', () => {
     expect(r).toEqual({ tiles: Object.keys(r.tiles).map(() => true), tspans: 2, escaped: true, svg: true });
   });
 });
+
+test.describe('project files', () => {
+  test('every template of every format passes cleanProj unchanged', async () => {
+    const bad = await page.evaluate(() => {
+      const out = [];
+      // key order doesn't matter, so compare with sorted keys
+      const canon = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(q => [q, x[q]])) : x);
+      for (const f in FMT) TPL[f].forEach((t, ti) => {
+        const p = build(f, ti); if (f === 'book') p.order = Object.keys(p.surf);
+        if (canon(cleanProj(f, JSON.parse(JSON.stringify(p)))) !== canon(p)) out.push(`${f} ${ti}`);
+      });
+      return out;
+    });
+    expect(bad).toEqual([]);
+  });
+
+  test('cleanProj refuses anything that could inject markup or load something else', async () => {
+    const r = await page.evaluate(() => {
+      const one = it => { try { cleanProj('story', { surf: { story: { bg: ['white'], items: [{ id: 1, t: 'sticker', k: 'heart', x: 0, y: 0, ...it }] } } }); return 'ok'; } catch (e) { return 'refused'; } };
+      return {
+        plain: one({}),
+        textWithQuotes: one({ t: 'text', st: 'hand', txt: '"<script>' }), // text is escaped when drawn, so any text is fine
+        jsSrc: one({ src: 'javascript:alert(1)' }),
+        httpSrc: one({ src: 'https://example.com/x.png' }),
+        svgSrc: one({ src: 'data:image/svg+xml;base64,PHN2Zz4=' }),
+        pngSrc: one({ src: 'data:image/png;base64,iVBORw0KGgo=' }),
+        colourBreakout: one({ t: 'text', st: 'hand', txt: 'x', c: 'red;background:url(//x)' }),
+        attrBreakout: one({ f: 'x" onload="alert(1)' }),
+        emojiPath: one({ k: 'emo_../../npm/evil' }),
+        emoji: one({ k: 'emo_1f600' }),
+        unknownType: one({ t: 'iframe' }),
+        nested: one({ extra: { a: 1 } }),
+        noPosition: one({ x: undefined }),
+      };
+    });
+    expect(r).toEqual({ plain: 'ok', textWithQuotes: 'ok', jsSrc: 'refused', httpSrc: 'refused', svgSrc: 'refused', pngSrc: 'ok',
+      colourBreakout: 'refused', attrBreakout: 'refused', emojiPath: 'refused', emoji: 'ok', unknownType: 'refused', nested: 'refused', noPosition: 'refused' });
+  });
+
+  test('cleanProj repairs what is safe to repair', async () => {
+    const r = await page.evaluate(() => ({
+      card: cleanProj('card', { surf: { front: { bg: ['no-such-paper'], items: [{ id: 7, t: 'text', st: 'hand', txt: 'hi', x: 1, y: 2 }] }, evil: { bg: [], items: [] } }, cur: 'nope', n: 2 }),
+      book: cleanProj('book', { surf: { a: { bg: ['white', 'white'], items: [] }, b: { bg: ['white', 'white'], items: [] } }, order: ['b', 'b', 'zz'], cur: 'b' }),
+    }));
+    expect(r.card).toEqual({ n: 7, cur: 'front', surf: { front: { bg: ['white', 'white'], items: [{ id: 7, t: 'text', st: 'hand', txt: 'hi', x: 1, y: 2, r: 0, s: 1, z: 0 }] }, inside: { bg: ['white', 'white'], items: [] } } });
+    expect(r.book).toMatchObject({ cur: 'b', order: ['b', 'a'] });
+  });
+
+  test('readGluemi tells a foreign, broken, newer and empty file apart', async () => {
+    const r = await page.evaluate(() => {
+      const why = t => { try { readGluemi(t); return 'ok'; } catch (e) { return e.why; } };
+      const ok = JSON.stringify({ app: 'gluemi', version: 1, projects: [{ fmt: 'story', name: 'Mine', p: { surf: { story: { bg: ['white'], items: [] } } } }] });
+      return { ok: why(ok), notJson: why('hello'), otherJson: why('{"a":1}'), truncated: why(ok.slice(0, 60)), newer: why(ok.replace('"version":1', '"version":2')),
+        noVersion: why(ok.replace('"version":1,', '')), empty: why('{"app":"gluemi","version":1,"projects":[]}'), badFormat: why(ok.replace('"story",', '"zine",')),
+        name: readGluemi(ok).projects[0].name };
+    });
+    expect(r).toEqual({ ok: 'ok', notJson: 'notours', otherJson: 'notours', truncated: 'broken', newer: 'newer', noVersion: 'broken', empty: 'empty', badFormat: 'broken', name: 'Mine' });
+  });
+
+  test('pjName finds a free name', async () => {
+    const r = await page.evaluate(() => {
+      const keep = JSON.stringify(DB); DB.shelf = { card: [{ name: 'Card 2' }] }; DB.data.card.name = 'Card 1';
+      const out = [pjName('card'), pjName('card', 'Wedding'), pjName('card', 'Card 1'), pjName('story')];
+      DB = JSON.parse(keep); return out;
+    });
+    expect(r).toEqual(['Card 3', 'Wedding', 'Card 1 (2)', 'Story 2']);
+  });
+});
